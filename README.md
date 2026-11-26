@@ -11,8 +11,10 @@ Semua agent dan datanya fiktif.
 | Visualizer KG agent kredit | https://alifbintang1.github.io/ai-agent-compliance/kg-agent-kredit/ |
 | Ontology v0 (Turtle) | [kg-agent-kredit/ontology_v0.ttl](kg-agent-kredit/ontology_v0.ttl) |
 | KG agent kredit (TriG, 8 named graph) | [kg-agent-kredit/agent_kredit_kg.trig](kg-agent-kredit/agent_kredit_kg.trig) |
-| Competency questions (SPARQL) | [kg-agent-kredit/cq/](kg-agent-kredit/cq/) |
+| Competency questions (SPARQL, CQ1 sampai CQ10) | [kg-agent-kredit/cq/](kg-agent-kredit/cq/) |
+| Demo log sesi S-07: raw log dan run history (OpenTelemetry) | [kg-agent-kredit/log-demo/](kg-agent-kredit/log-demo/) |
 | Gambar skenario latar belakang | [gambar/skenario-latar-belakang.png](gambar/skenario-latar-belakang.png) |
+| Gambar lima langkah untuk agent kredit | [gambar/proses-tengah-agent-kredit-v3.png](gambar/proses-tengah-agent-kredit-v3.png) |
 
 Competency questions bisa dijalankan dengan rdflib:
 

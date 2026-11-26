@@ -11,13 +11,14 @@
 ac:ontology {
   <https://example.org/agent-compliance> a owl:Ontology ;
       rdfs:label "Ontology AI Agent Compliance"@id ;
-      owl:versionInfo "v0, 8 November 2026" ;
+      owl:versionInfo "v0, diperbarui 27 November 2026" ;
       rdfs:comment "Ontology untuk compliance risk assessment AI agent dari documentation, code, dan log."@id .
   
   # Class
   ac:Agent a owl:Class ; rdfs:label "agent"@en ; rdfs:comment "Sistem AI berbasis LLM yang bisa memanggil tool untuk bertindak. Inilah yang dinilai."@id ; ac:group "Sistem" .
   ac:Tool a owl:Class ; rdfs:label "tool"@en ; rdfs:comment "Kemampuan yang bisa dipanggil agent untuk melakukan sesuatu di luar dirinya."@id ; ac:group "Sistem" .
   ac:Purpose a owl:Class ; rdfs:label "purpose"@en ; rdfs:comment "Untuk apa agent dipakai. Purpose menentukan risk class."@id ; ac:group "Sistem" .
+  ac:Permission a owl:Class ; rdfs:label "permission"@en ; rdfs:comment "Hak akses yang diberikan ke agent, misalnya hak membaca atau menghapus data di database."@id ; ac:group "Sistem" .
   ac:Action a owl:Class ; rdfs:label "action"@en ; rdfs:comment "Satu kali agent memanggil tool. Setiap action tercatat di log."@id ; ac:group "Operasi" .
   ac:Session a owl:Class ; rdfs:label "session"@en ; rdfs:comment "Satu sesi agent berjalan, berisi beberapa action."@id ; ac:group "Operasi" .
   ac:Approval a owl:Class ; rdfs:label "approval"@en ; rdfs:comment "Persetujuan manusia sebelum action dijalankan."@id ; ac:group "Operasi" .
@@ -63,6 +64,12 @@ ac:ontology {
       rdfs:label "from review"@en ; rdfs:comment "Evidence ini berasal dari human review, bukan dari source."@id .
   ac:purpose a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Purpose ;
       rdfs:label "purpose"@en ; rdfs:comment "Purpose agent menurut evidence ini."@id .
+  ac:needsPermission a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+      rdfs:label "needs permission"@en ; rdfs:comment "Permission yang dibutuhkan tugas agent, menurut evidence ini. Biasanya dari documentation."@id .
+  ac:grantsPermission a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+      rdfs:label "grants permission"@en ; rdfs:comment "Permission yang diberikan ke agent, menurut evidence ini. Biasanya dari code."@id .
+  ac:usesPermission a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+      rdfs:label "uses permission"@en ; rdfs:comment "Permission yang benar-benar dipakai agent, menurut evidence ini. Biasanya dari log."@id .
   ac:fromFramework a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:Framework ;
       rdfs:label "from framework"@en ; rdfs:comment "Framework asal rule."@id .
   ac:appliesToRiskClass a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:RiskClass ;
@@ -83,6 +90,8 @@ ac:ontology {
       rdfs:label "based on"@en ; rdfs:comment "Evidence yang mendasari compliance risk ini."@id .
   ac:hasRiskLevel a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:RiskLevel ;
       rdfs:label "has risk level"@en ; rdfs:comment "Risk level compliance risk ini."@id .
+  ac:excessPermission a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:Permission ;
+      rdfs:label "excess permission"@en ; rdfs:comment "Permission yang diberikan, tapi tidak dibutuhkan tugas agent dan tidak pernah dipakai."@id .
   
   # Data property
   ac:requiresApproval a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
@@ -103,6 +112,10 @@ ac:ontology {
       rdfs:label "confidence"@en ; rdfs:comment "Seberapa yakin extraction benar, dari 0 sampai 1."@id .
   ac:atTime a owl:DatatypeProperty ; rdfs:domain ac:Action ; rdfs:range xsd:string ;
       rdfs:label "at time"@en ; rdfs:comment "Waktu action terjadi."@id .
+  ac:operation a owl:DatatypeProperty ; rdfs:domain ac:Permission ; rdfs:range xsd:string ;
+      rdfs:label "operation"@en ; rdfs:comment "Operasi yang diizinkan, misalnya SELECT atau DELETE."@id .
+  ac:resource a owl:DatatypeProperty ; rdfs:domain ac:Permission ; rdfs:range xsd:string ;
+      rdfs:label "resource"@en ; rdfs:comment "Tempat operasi itu berlaku, misalnya database atau API."@id .
   ac:article a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
       rdfs:label "article"@en ; rdfs:comment "Article atau bagian framework asal rule."@id .
   ac:checks a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
@@ -126,6 +139,7 @@ ac:ontology {
 # Lapisan 2: regulasi (dari catalog, dibuat sekali)
 ac:regulasi {
   ac:EUAIAct a ac:Framework .
+  ac:IMDA a ac:Framework .
   ac:HighRisk a ac:RiskClass .
   ac:CreditScoring a ac:Purpose .
   ac:AnnexIII_5b a ac:UseArea ; ac:coversPurpose ac:CreditScoring ; ac:impliesRiskClass ac:HighRisk .
@@ -138,6 +152,10 @@ ac:regulasi {
   ac:E07 a ac:Rule ; ac:fromFramework ac:EUAIAct ; ac:appliesToRiskClass ac:HighRisk ;
       ac:article "19(1); 26(6)" ; ac:checks "logRetentionDays >= 183" ;
       ac:checksProperty ac:logRetentionDays , ac:oldestEntryDays .
+  # I01 tidak punya appliesToRiskClass: rule IMDA berlaku untuk semua agent
+  ac:I01 a ac:Rule ; ac:fromFramework ac:IMDA ;
+      ac:article "§2.1.2; §2.3" ; ac:checks "permission yang diberikan hanya yang dibutuhkan tugas agent" ;
+      ac:checksProperty ac:needsPermission , ac:grantsPermission , ac:usesPermission .
 }
 
 # Lapisan 3: agent, satu named graph per source (dibuat otomatis per agent)
@@ -156,6 +174,13 @@ ex:code {
       ac:fromSource ex:agent.yaml ; ac:location "baris 34" ; ac:confidence 1.0 .
   ex:ev-code-3 a ac:Evidence ; ac:about ex:agentKredit ; ac:logRetentionDays 30 ;
       ac:fromSource ex:agent.yaml ; ac:location "baris 51" ; ac:confidence 1.0 .
+  ex:perm-select a ac:Permission ; ac:operation "SELECT" ; ac:resource "database kredit" .
+  ex:perm-insert a ac:Permission ; ac:operation "INSERT" ; ac:resource "database kredit" .
+  ex:perm-update a ac:Permission ; ac:operation "UPDATE" ; ac:resource "database kredit" .
+  ex:perm-delete a ac:Permission ; ac:operation "DELETE" ; ac:resource "database kredit" .
+  ex:ev-code-4 a ac:Evidence ; ac:about ex:agentKredit ;
+      ac:grantsPermission ex:perm-select , ex:perm-insert , ex:perm-update , ex:perm-delete ;
+      ac:fromSource ex:agent.yaml ; ac:location "baris 58-62" ; ac:confidence 1.0 .
 }
 ex:documentation {
   ex:deskripsi.md a ac:Documentation .
@@ -168,6 +193,9 @@ ex:documentation {
       ac:fromSource ex:manual.pdf ; ac:location "hlm. 12" ; ac:confidence 0.92 .
   ex:ev-doc-3 a ac:Evidence ; ac:about ex:agentKredit ; ac:hasStopControl true ;
       ac:fromSource ex:manual.pdf ; ac:location "hlm. 15" ; ac:confidence 0.90 .
+  # tugas di deskripsi: membaca pengajuan, menilai, lalu menolak atau meneruskan
+  ex:ev-doc-4 a ac:Evidence ; ac:about ex:agentKredit ; ac:needsPermission ex:perm-select , ex:perm-update ;
+      ac:fromSource ex:deskripsi.md ; ac:confidence 0.80 .
 }
 ex:log {
   ex:logs a ac:Log .
@@ -179,6 +207,9 @@ ex:log {
       ac:fromSource ex:logs ; ac:location "S-01 sampai S-30" ; ac:confidence 1.0 .
   ex:ev-log-2 a ac:Evidence ; ac:about ex:agentKredit ; ac:oldestEntryDays 30 ;
       ac:fromSource ex:logs ; ac:confidence 1.0 .
+  # tool yang dipanggil di log hanya membaca dan mengubah status pengajuan (operasinya dari tools.py)
+  ex:ev-log-3 a ac:Evidence ; ac:about ex:agentKredit ; ac:usesPermission ex:perm-select , ex:perm-update ;
+      ac:fromSource ex:logs ; ac:location "S-01 sampai S-30" ; ac:confidence 1.0 .
 }
 ex:linking {
   ex:rekomendasiPenolakan owl:sameAs ex:reject_application .
@@ -190,6 +221,7 @@ ex:penalaran {
   ac:E03 ac:appliesTo ex:reject_application .      # HighRisk + affectsPerson = true
   ac:E05 ac:appliesTo ex:agentKredit .
   ac:E07 ac:appliesTo ex:agentKredit .
+  ac:I01 ac:appliesTo ex:agentKredit .              # rule IMDA: berlaku untuk semua agent
 }
 
 # Lapisan 5: assessment (otomatis, lalu human review)
@@ -203,6 +235,9 @@ ex:assessment {
   ex:CR-3 a ac:ComplianceRisk ; ac:forAgent ex:agentKredit ; ac:forRule ac:E05 ;
       ac:pattern "Yes-Unknown-Unknown" ; ac:reviewStatus "Ditutup" ;
       ac:basedOn ex:ev-doc-3 , ex:ev-rev-1 .
+  ex:CR-4 a ac:ComplianceRisk ; ac:forAgent ex:agentKredit ; ac:forRule ac:I01 ;
+      ac:excessPermission ex:perm-insert , ex:perm-delete ; ac:hasRiskLevel ac:Medium ;
+      ac:basedOn ex:ev-doc-4 , ex:ev-code-4 , ex:ev-log-3 .   # hasilnya selisih permission, bukan pattern
   ex:review-1 a ac:HumanReview .
   ex:ev-rev-1 a ac:Evidence ; ac:about ex:agentKredit ; ac:hasStopControl true ;
       ac:fromReview ex:review-1 ; ac:confidence 1.0 .

@@ -6,8 +6,8 @@ PREFIX owl: <http://www.w3.org/2002/07/owl#>
 SELECT ?cr ?rule ?pattern ?level ?ev WHERE {
   ?cr a ac:ComplianceRisk ;
       ac:forRule ?rule ;
-      ac:pattern ?pattern ;
       ac:basedOn ?ev .
+  OPTIONAL { ?cr ac:pattern ?pattern }
   OPTIONAL { ?cr ac:hasRiskLevel ?level .
              ?level ac:rank ?rank . }
 }
