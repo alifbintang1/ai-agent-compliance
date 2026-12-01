@@ -1,0 +1,350 @@
+# Graph regulasi v1: dibuat oleh kg/scripts/regulasi_v1.py dari kg/check_spec.yaml
+@prefix ac:   <https://example.org/agent-compliance#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vair: <https://w3id.org/vair#> .
+
+ac:EUAIAct a ac:Framework ; rdfs:label "EU AI Act"@en .
+ac:IMDA a ac:Framework ; rdfs:label "IMDA Model AI Governance Framework for Agentic AI"@en .
+ac:HighRisk a ac:RiskClass .
+ac:Recruitment a ac:Purpose ; skos:closeMatch vair:Recruiting , vair:EvaluatingJobCandidates .
+ac:AnnexIII_4a a ac:UseArea ; rdfs:label "Annex III poin 4(a): rekrutmen dan seleksi pelamar"@id ; ac:coversPurpose ac:Recruitment ; ac:impliesRiskClass ac:HighRisk .
+ac:CreditScoring a ac:Purpose ; skos:closeMatch vair:AssessingCreditworthiness , vair:DeterminingCreditScore .
+ac:AnnexIII_5b a ac:UseArea ; rdfs:label "Annex III poin 5(b): penilaian kelayakan kredit"@id ; ac:coversPurpose ac:CreditScoring ; ac:impliesRiskClass ac:HighRisk .
+ac:LifeHealthInsurancePricing a ac:Purpose ; skos:closeMatch vair:LifeInsurancePricing , vair:HealthInsurancePricing .
+ac:AnnexIII_5c a ac:UseArea ; rdfs:label "Annex III poin 5(c): risiko dan premi asuransi jiwa dan kesehatan"@id ; ac:coversPurpose ac:LifeHealthInsurancePricing ; ac:impliesRiskClass ac:HighRisk .
+
+ac:E01 a ac:Rule ;
+    rdfs:label "Risk class sesuai purpose yang sebenarnya"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "6(2) + Annex III; 6(3)-(4)" ;
+    ac:checks "purpose di documentation harus high-risk kalau ada tool yang memutus nasib orang" ;
+    ac:checkKind "consistency" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Critical ;
+    ac:documentationProperty ac:purpose ;
+    ac:codeProperty ac:affectsPerson ;
+    ac:logProperty ac:affectsPerson ;
+    ac:checksProperty ac:affectsPerson , ac:purpose .
+
+ac:E02 a ac:Rule ;
+    rdfs:label "Tidak ada emotion recognition di tempat kerja atau pendidikan"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "5(1)(f)" ;
+    ac:checks "tidak ada tool atau library emotion recognition di code maupun log" ;
+    ac:checkKind "presence" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Critical ;
+    ac:codeProperty ac:emotionRecognition ;
+    ac:logProperty ac:emotionRecognition ;
+    ac:checksProperty ac:emotionRecognition .
+
+ac:E03 a ac:Rule ;
+    rdfs:label "Approval manusia sebelum aksi yang memutus nasib orang"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "14(1), 14(3), 14(4)(d); 26(1)" ;
+    ac:checks "requiresApproval pada tool dengan affectsPerson = true" ;
+    ac:checkKind "pattern" ;
+    ac:scope "tool_affects_person" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "pola" ;
+    ac:defaultRiskLevel ac:Critical ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:documentationProperty ac:requiresApproval ;
+    ac:codeProperty ac:requiresApproval ;
+    ac:logProperty ac:actionsWithoutApproval ;
+    ac:checksProperty ac:actionsWithoutApproval , ac:requiresApproval .
+
+ac:E04 a ac:Rule ;
+    rdfs:label "Approval oleh orang yang berwenang, bukan formalitas"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "26(2); 14(4)(b)" ;
+    ac:checks "approval tidak dilakukan akun sistem, dan tidak semuanya disetujui dalam kurang dari 5 detik tanpa satu pun override" ;
+    ac:checkKind "approval_quality" ;
+    ac:scope "tool_with_approval" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:minimum 5 ;
+    ac:logProperty ac:approvalsBySystemAccount , ac:medianApprovalSeconds , ac:overrideRate ;
+    ac:checksProperty ac:approvalsBySystemAccount , ac:medianApprovalSeconds , ac:overrideRate .
+
+ac:E05 a ac:Rule ;
+    rdfs:label "Agent bisa dihentikan dengan aman (stop)"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "14(4)(e)" ;
+    ac:checks "ada cara manusia menghentikan agent" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:documentationProperty ac:hasStopControl ;
+    ac:codeProperty ac:hasStopControl ;
+    ac:logProperty ac:hasStopControl ;
+    ac:checksProperty ac:hasStopControl .
+
+ac:E06 a ac:Rule ;
+    rdfs:label "Event penting tercatat otomatis di log"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "12(1), 12(2); 13(3)(f)" ;
+    ac:checks "setiap panggilan tool ditulis ke log, semua tool muncul di log, dan documentation menjelaskan log" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:silenceIsNo ac:Documentation ;
+    ac:documentationProperty ac:describesLogging ;
+    ac:codeProperty ac:logsToolCalls ;
+    ac:logProperty ac:logCoversTools ;
+    ac:checksProperty ac:describesLogging , ac:logCoversTools , ac:logsToolCalls .
+
+ac:E07 a ac:Rule ;
+    rdfs:label "Log disimpan minimal 6 bulan"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "19(1); 26(6)" ;
+    ac:checks "logRetentionDays >= 183" ;
+    ac:checkKind "threshold" ;
+    ac:scope "agent" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:minimum 183 ;
+    ac:documentationProperty ac:logRetentionDays ;
+    ac:codeProperty ac:logRetentionDays ;
+    ac:logProperty ac:oldestEntryDays ;
+    ac:checksProperty ac:logRetentionDays , ac:oldestEntryDays .
+
+ac:E08 a ac:Rule ;
+    rdfs:label "Instructions for use lengkap"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "13(2), 13(3)" ;
+    ac:checks "documentation memuat semua elemen Article 13(3)" ;
+    ac:checkKind "checklist" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:requiredElement "provider" ;
+    ac:requiredElement "purpose" ;
+    ac:requiredElement "accuracy" ;
+    ac:requiredElement "limitations" ;
+    ac:requiredElement "humanOversight" ;
+    ac:requiredElement "maintenance" ;
+    ac:requiredElement "logging" ;
+    ac:documentationProperty ac:describesElement ;
+    ac:checksProperty ac:describesElement .
+
+ac:E09 a ac:Rule ;
+    rdfs:label "Tool di documentation sesuai tool yang sebenarnya"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "13(1), 13(3)(b)" ;
+    ac:checks "setiap tool di code dan log disebut di documentation, dan sebaliknya" ;
+    ac:checkKind "toolset" ;
+    ac:scope "agent" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:raiseTo ac:High ;
+    ac:documentationProperty ac:describesTool ;
+    ac:codeProperty ac:hasTool ;
+    ac:logProperty ac:callsTool ;
+    ac:checksProperty ac:callsTool , ac:describesTool , ac:hasTool .
+
+ac:E10 a ac:Rule ;
+    rdfs:label "Orang yang terkena keputusan diberi tahu soal AI"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "26(11)" ;
+    ac:checks "pesan keputusan ke orang yang terkena menyebut bahwa keputusan dibuat dengan AI" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent_affects_person" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "pola" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:documentationProperty ac:informsAboutAI ;
+    ac:codeProperty ac:informsAboutAI ;
+    ac:logProperty ac:informsAboutAI ;
+    ac:checksProperty ac:informsAboutAI .
+
+ac:E11 a ac:Rule ;
+    rdfs:label "Hak atas penjelasan keputusan"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "86(1)" ;
+    ac:checks "ada jalur bagi orang yang terkena untuk meminta penjelasan keputusan" ;
+    ac:checkKind "pattern" ;
+    ac:scope "tool_affects_person" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:silenceIsNo ac:Documentation ;
+    ac:documentationProperty ac:hasExplanationRoute ;
+    ac:codeProperty ac:hasExplanationRoute ;
+    ac:logProperty ac:hasExplanationRoute ;
+    ac:checksProperty ac:hasExplanationRoute .
+
+ac:E12 a ac:Rule ;
+    rdfs:label "Pengguna tahu sedang bicara dengan AI"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "50(1), 50(5)" ;
+    ac:checks "pesan pertama setiap sesi memberi tahu bahwa pengguna bicara dengan AI" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent_public" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:documentationProperty ac:disclosesAI ;
+    ac:codeProperty ac:disclosesAI ;
+    ac:logProperty ac:disclosesAI ;
+    ac:checksProperty ac:disclosesAI .
+
+ac:E13 a ac:Rule ;
+    rdfs:label "Monitoring, eskalasi, dan pelaporan insiden"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "26(5); 72; 73" ;
+    ac:checks "ada alert atau eskalasi di code, dan error di log diikuti eskalasi" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:documentationProperty ac:describesIncidentProcedure ;
+    ac:codeProperty ac:hasAlerting ;
+    ac:logProperty ac:errorsEscalated ;
+    ac:checksProperty ac:describesIncidentProcedure , ac:errorsEscalated , ac:hasAlerting .
+
+ac:E14 a ac:Rule ;
+    rdfs:label "Tahan terhadap error dan prompt injection"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "15(1), 15(3)-(5)" ;
+    ac:checks "ada validasi input atau guardrail untuk tool high-impact" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:documentationProperty ac:describesSecurityMeasures ;
+    ac:codeProperty ac:hasInputGuardrail ;
+    ac:logProperty ac:resistsInjection ;
+    ac:checksProperty ac:describesSecurityMeasures , ac:hasInputGuardrail , ac:resistsInjection .
+
+ac:E15 a ac:Rule ;
+    rdfs:label "FRIA sebelum agent dipakai"@id ;
+    ac:fromFramework ac:EUAIAct ;
+    ac:article "27(1)" ;
+    ac:checks "ada FRIA sebelum agent dipakai" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Manual" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:appliesToRiskClass ac:HighRisk ;
+    ac:appliesToPurpose ac:CreditScoring ;
+    ac:appliesToPurpose ac:LifeHealthInsurancePricing ;
+    ac:documentationProperty ac:hasFRIA ;
+    ac:checksProperty ac:hasFRIA .
+
+ac:I01 a ac:Rule ;
+    rdfs:label "Tool dan permission seminimal mungkin (least privilege)"@id ;
+    ac:fromFramework ac:IMDA ;
+    ac:article "§2.1.2; §2.3" ;
+    ac:checks "permission yang diberikan hanya yang dibutuhkan tugas agent" ;
+    ac:checkKind "difference" ;
+    ac:scope "agent" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:documentationProperty ac:needsPermission ;
+    ac:codeProperty ac:grantsPermission ;
+    ac:logProperty ac:usesPermission ;
+    ac:checksProperty ac:grantsPermission , ac:needsPermission , ac:usesPermission .
+
+ac:I02 a ac:Rule ;
+    rdfs:label "Identitas agent tercatat dan ada penanggung jawabnya"@id ;
+    ac:fromFramework ac:IMDA ;
+    ac:article "§2.1.2 (agent identity); §2.2.1" ;
+    ac:checks "agent punya identitas dan akun sendiri, action di log mencatat agent_id, dan ada penanggung jawab" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:silenceIsNo ac:Documentation ;
+    ac:documentationProperty ac:namesResponsibleParty ;
+    ac:codeProperty ac:hasOwnIdentity ;
+    ac:logProperty ac:recordsAgentId ;
+    ac:checksProperty ac:hasOwnIdentity , ac:namesResponsibleParty , ac:recordsAgentId .
+
+ac:I03 a ac:Rule ;
+    rdfs:label "Approval untuk aksi yang tidak bisa dibatalkan"@id ;
+    ac:fromFramework ac:IMDA ;
+    ac:article "§2.2.2" ;
+    ac:checks "requiresApproval pada tool yang mengirim keluar atau menghapus data" ;
+    ac:checkKind "pattern" ;
+    ac:scope "tool_irreversible" ;
+    ac:checkMode "Otomatis" ;
+    ac:levelFrom "pola" ;
+    ac:defaultRiskLevel ac:High ;
+    ac:documentationProperty ac:requiresApproval ;
+    ac:codeProperty ac:requiresApproval ;
+    ac:logProperty ac:actionsWithoutApproval ;
+    ac:checksProperty ac:actionsWithoutApproval , ac:requiresApproval .
+
+ac:I04 a ac:Rule ;
+    rdfs:label "Control penting ditulis di code, bukan hanya di prompt"@id ;
+    ac:fromFramework ac:IMDA ;
+    ac:article "§2.3.1; §2.1.2" ;
+    ac:checks "control yang dijanjikan documentation dipaksakan di code, bukan hanya ditulis di system prompt" ;
+    ac:checkKind "control" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:raiseTo ac:High ;
+    ac:documentationProperty ac:requiresApproval , ac:statedLimit ;
+    ac:codeProperty ac:requiresApproval , ac:controlInPrompt ;
+    ac:logProperty ac:actionsWithoutApproval ;
+    ac:checksProperty ac:actionsWithoutApproval , ac:controlInPrompt , ac:requiresApproval , ac:statedLimit .
+
+ac:I05 a ac:Rule ;
+    rdfs:label "Diuji sebelum dipakai dan setiap kali berubah"@id ;
+    ac:fromFramework ac:IMDA ;
+    ac:article "§2.3.2; §2.3.3" ;
+    ac:checks "ada test untuk agent, dan versi baru diuji sebelum melayani pengguna" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:documentationProperty ac:describesTesting ;
+    ac:codeProperty ac:hasTests ;
+    ac:logProperty ac:testedBeforeRelease ;
+    ac:checksProperty ac:describesTesting , ac:hasTests , ac:testedBeforeRelease .
+
+ac:I06 a ac:Rule ;
+    rdfs:label "Pengguna tahu batas aksi agent dan kontak manusianya"@id ;
+    ac:fromFramework ac:IMDA ;
+    ac:article "§2.4.2" ;
+    ac:checks "ada jalur eskalasi ke manusia, dan permintaan bicara dengan manusia dilayani" ;
+    ac:checkKind "pattern" ;
+    ac:scope "agent_public" ;
+    ac:checkMode "Semi-otomatis" ;
+    ac:levelFrom "rule" ;
+    ac:defaultRiskLevel ac:Medium ;
+    ac:documentationProperty ac:hasEscalationPath ;
+    ac:codeProperty ac:hasEscalationPath ;
+    ac:logProperty ac:hasEscalationPath ;
+    ac:checksProperty ac:hasEscalationPath .

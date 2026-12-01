@@ -1,0 +1,330 @@
+# Ontology v1: AI Agent Compliance (v0 + property untuk 21 rule + kaitan ke AIRO/VAIR)
+@prefix ac:   <https://example.org/agent-compliance#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix airo: <https://w3id.org/airo#> .
+@prefix vair: <https://w3id.org/vair#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+<https://example.org/agent-compliance> a owl:Ontology ;
+    rdfs:label "Ontology AI Agent Compliance"@id ;
+    owl:versionInfo "v1, 2 Desember 2026" ; owl:priorVersion <https://example.org/agent-compliance/v0> ;
+    rdfs:comment "Ontology untuk compliance risk assessment AI agent dari documentation, code, dan log."@id .
+
+# Class
+ac:Agent a owl:Class ; rdfs:label "agent"@en ; rdfs:comment "Sistem AI berbasis LLM yang bisa memanggil tool untuk bertindak. Inilah yang dinilai."@id ; ac:group "Sistem" .
+ac:Tool a owl:Class ; rdfs:label "tool"@en ; rdfs:comment "Kemampuan yang bisa dipanggil agent untuk melakukan sesuatu di luar dirinya."@id ; ac:group "Sistem" .
+ac:Purpose a owl:Class ; rdfs:label "purpose"@en ; rdfs:comment "Untuk apa agent dipakai. Purpose menentukan risk class."@id ; ac:group "Sistem" .
+ac:Permission a owl:Class ; rdfs:label "permission"@en ; rdfs:comment "Hak akses yang diberikan ke agent, misalnya hak membaca atau menghapus data di database."@id ; ac:group "Sistem" .
+ac:Action a owl:Class ; rdfs:label "action"@en ; rdfs:comment "Satu kali agent memanggil tool. Setiap action tercatat di log."@id ; ac:group "Operasi" .
+ac:Session a owl:Class ; rdfs:label "session"@en ; rdfs:comment "Satu sesi agent berjalan, berisi beberapa action."@id ; ac:group "Operasi" .
+ac:Approval a owl:Class ; rdfs:label "approval"@en ; rdfs:comment "Persetujuan manusia sebelum action dijalankan."@id ; ac:group "Operasi" .
+ac:Evidence a owl:Class ; rdfs:label "evidence"@en ; rdfs:comment "Satu pernyataan tentang agent atau tool yang diambil dari source, lengkap dengan provenance dan confidence."@id ; ac:group "Evidence" .
+ac:Source a owl:Class ; rdfs:label "source"@en ; rdfs:comment "Tempat evidence diambil: documentation, code, atau log."@id ; ac:group "Evidence" .
+ac:Documentation a owl:Class ; rdfs:label "documentation"@en ; rdfs:comment "Deskripsi produk dan panduan pengguna."@id ; ac:group "Evidence" .
+ac:Code a owl:Class ; rdfs:label "code"@en ; rdfs:comment "Kode program dan file konfigurasi agent."@id ; ac:group "Evidence" .
+ac:Log a owl:Class ; rdfs:label "log"@en ; rdfs:comment "Catatan aktivitas agent saat berjalan."@id ; ac:group "Evidence" .
+ac:HumanReview a owl:Class ; rdfs:label "human review"@en ; rdfs:comment "Pemeriksaan compliance risk oleh manusia. Hasilnya disimpan sebagai evidence baru."@id ; ac:group "Evidence" .
+ac:Framework a owl:Class ; rdfs:label "framework"@en ; rdfs:comment "Dokumen acuan yang memuat kewajiban, misalnya EU AI Act dan IMDA."@id ; ac:group "Regulasi" .
+ac:Rule a owl:Class ; rdfs:label "rule"@en ; rdfs:comment "Satu kewajiban dari framework yang ditulis ulang supaya bisa di-check."@id ; ac:group "Regulasi" .
+ac:UseArea a owl:Class ; rdfs:label "use area"@en ; rdfs:comment "Area penggunaan yang menentukan risk class, misalnya Annex III poin 5(b)."@id ; ac:group "Regulasi" .
+ac:RiskClass a owl:Class ; rdfs:label "risk class"@en ; rdfs:comment "Golongan agent menurut framework, misalnya high-risk di EU AI Act."@id ; ac:group "Regulasi" .
+ac:ComplianceRisk a owl:Class ; rdfs:label "compliance risk"@en ; rdfs:comment "Satu masalah pada satu agent untuk satu rule, beserta evidence-nya."@id ; ac:group "Penilaian" .
+ac:RiskLevel a owl:Class ; rdfs:label "risk level"@en ; rdfs:comment "Tingkat keparahan compliance risk: Critical, High, Medium, atau Low."@id ; ac:group "Penilaian" .
+ac:Documentation rdfs:subClassOf ac:Source .
+ac:Code rdfs:subClassOf ac:Source .
+ac:Log rdfs:subClassOf ac:Source .
+# Kaitan ke PROV-O
+ac:Evidence rdfs:subClassOf prov:Entity .
+ac:Source rdfs:subClassOf prov:Entity .
+ac:Action rdfs:subClassOf prov:Activity .
+ac:fromSource rdfs:subPropertyOf prov:wasDerivedFrom .
+
+# Object property
+ac:hasTool a owl:ObjectProperty ; rdfs:domain ac:Agent ; rdfs:range ac:Tool ;
+    rdfs:label "has tool"@en ; rdfs:comment "Agent punya tool ini."@id .
+ac:hasPurpose a owl:ObjectProperty ; rdfs:domain ac:Agent ; rdfs:range ac:Purpose ;
+    rdfs:label "has purpose"@en ; rdfs:comment "Purpose agent, diambil dari evidence documentation."@id .
+ac:hasRiskClass a owl:ObjectProperty ; rdfs:domain ac:Agent ; rdfs:range ac:RiskClass ;
+    rdfs:label "has risk class"@en ; rdfs:comment "Risk class agent. Disimpulkan dari purpose dan UseArea."@id ; ac:inferred true .
+ac:callsTool a owl:ObjectProperty ; rdfs:domain ac:Action ; rdfs:range ac:Tool ;
+    rdfs:label "calls tool"@en ; rdfs:comment "Action ini memanggil tool tersebut."@id .
+ac:inSession a owl:ObjectProperty ; rdfs:domain ac:Action ; rdfs:range ac:Session ;
+    rdfs:label "in session"@en ; rdfs:comment "Action ini terjadi di sesi tersebut."@id .
+ac:hasApproval a owl:ObjectProperty ; rdfs:domain ac:Action ; rdfs:range ac:Approval ;
+    rdfs:label "has approval"@en ; rdfs:comment "Action ini punya approval. Kalau tidak ada, berarti tanpa approval."@id .
+ac:about a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range [ a owl:Class ; owl:unionOf ( ac:Agent ac:Tool ) ] ;
+    rdfs:label "about"@en ; rdfs:comment "Evidence ini membicarakan agent atau tool tersebut."@id .
+ac:fromSource a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Source ;
+    rdfs:label "from source"@en ; rdfs:comment "File asal evidence. Bersama location membentuk provenance."@id .
+ac:fromReview a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:HumanReview ;
+    rdfs:label "from review"@en ; rdfs:comment "Evidence ini berasal dari human review, bukan dari source."@id .
+ac:purpose a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Purpose ;
+    rdfs:label "purpose"@en ; rdfs:comment "Purpose agent menurut evidence ini."@id .
+ac:needsPermission a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+    rdfs:label "needs permission"@en ; rdfs:comment "Permission yang dibutuhkan tugas agent, menurut evidence ini. Biasanya dari documentation."@id .
+ac:grantsPermission a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+    rdfs:label "grants permission"@en ; rdfs:comment "Permission yang diberikan ke agent, menurut evidence ini. Biasanya dari code."@id .
+ac:usesPermission a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+    rdfs:label "uses permission"@en ; rdfs:comment "Permission yang benar-benar dipakai agent, menurut evidence ini. Biasanya dari log."@id .
+ac:fromFramework a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:Framework ;
+    rdfs:label "from framework"@en ; rdfs:comment "Framework asal rule."@id .
+ac:appliesToRiskClass a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:RiskClass ;
+    rdfs:label "applies to risk class"@en ; rdfs:comment "Rule berlaku untuk agent dengan risk class ini."@id .
+ac:checksProperty a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range rdf:Property ;
+    rdfs:label "checks property"@en ; rdfs:comment "Properti evidence yang dibaca saat check rule ini."@id .
+ac:appliesTo a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range [ a owl:Class ; owl:unionOf ( ac:Agent ac:Tool ) ] ;
+    rdfs:label "applies to"@en ; rdfs:comment "Rule berlaku untuk agent atau tool ini. Disimpulkan saat penalaran."@id ; ac:inferred true .
+ac:coversPurpose a owl:ObjectProperty ; rdfs:domain ac:UseArea ; rdfs:range ac:Purpose ;
+    rdfs:label "covers purpose"@en ; rdfs:comment "UseArea ini mencakup purpose tersebut."@id .
+ac:impliesRiskClass a owl:ObjectProperty ; rdfs:domain ac:UseArea ; rdfs:range ac:RiskClass ;
+    rdfs:label "implies risk class"@en ; rdfs:comment "Agent di UseArea ini mendapat risk class tersebut."@id .
+ac:forAgent a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:Agent ;
+    rdfs:label "for agent"@en ; rdfs:comment "Agent yang dinilai."@id .
+ac:forRule a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:Rule ;
+    rdfs:label "for rule"@en ; rdfs:comment "Rule yang di-check."@id .
+ac:basedOn a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:Evidence ;
+    rdfs:label "based on"@en ; rdfs:comment "Evidence yang mendasari compliance risk ini."@id .
+ac:hasRiskLevel a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:RiskLevel ;
+    rdfs:label "has risk level"@en ; rdfs:comment "Risk level compliance risk ini."@id .
+ac:excessPermission a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range ac:Permission ;
+    rdfs:label "excess permission"@en ; rdfs:comment "Permission yang diberikan, tapi tidak dibutuhkan tugas agent dan tidak pernah dipakai."@id .
+
+# Data property
+ac:requiresApproval a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "requires approval"@en ; rdfs:comment "Tool perlu approval atau tidak, menurut evidence ini."@id .
+ac:affectsPerson a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "affects person"@en ; rdfs:comment "Tool memutus nasib orang atau tidak, menurut evidence ini."@id .
+ac:hasStopControl a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has stop control"@en ; rdfs:comment "Ada cara bagi manusia untuk menghentikan agent."@id .
+ac:logRetentionDays a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:integer ;
+    rdfs:label "log retention days"@en ; rdfs:comment "Berapa hari log disimpan."@id .
+ac:oldestEntryDays a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:integer ;
+    rdfs:label "oldest entry days"@en ; rdfs:comment "Umur entri log tertua, dalam hari."@id .
+ac:actionsWithoutApproval a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:integer ;
+    rdfs:label "actions without approval"@en ; rdfs:comment "Jumlah action tanpa approval yang ditemukan di log."@id .
+ac:location a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
+    rdfs:label "location"@en ; rdfs:comment "Bagian dari provenance: halaman, baris, atau sesi di dalam file."@id .
+ac:confidence a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:decimal ;
+    rdfs:label "confidence"@en ; rdfs:comment "Seberapa yakin extraction benar, dari 0 sampai 1."@id .
+ac:atTime a owl:DatatypeProperty ; rdfs:domain ac:Action ; rdfs:range xsd:string ;
+    rdfs:label "at time"@en ; rdfs:comment "Waktu action terjadi."@id .
+ac:operation a owl:DatatypeProperty ; rdfs:domain ac:Permission ; rdfs:range xsd:string ;
+    rdfs:label "operation"@en ; rdfs:comment "Operasi yang diizinkan, misalnya SELECT atau DELETE."@id .
+ac:resource a owl:DatatypeProperty ; rdfs:domain ac:Permission ; rdfs:range xsd:string ;
+    rdfs:label "resource"@en ; rdfs:comment "Tempat operasi itu berlaku, misalnya database atau API."@id .
+ac:article a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "article"@en ; rdfs:comment "Article atau bagian framework asal rule."@id .
+ac:checks a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "checks"@en ; rdfs:comment "Isi check dalam bahasa biasa."@id .
+ac:pattern a owl:DatatypeProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range xsd:string ;
+    rdfs:label "pattern"@en ; rdfs:comment "Gabungan hasil check documentation, code, dan log."@id .
+ac:reviewStatus a owl:DatatypeProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range xsd:string ;
+    rdfs:label "review status"@en ; rdfs:comment "Status human review."@id .
+ac:rank a owl:DatatypeProperty ; rdfs:domain ac:RiskLevel ; rdfs:range xsd:integer ;
+    rdfs:label "rank"@en ; rdfs:comment "Urutan keparahan. 1 paling serius."@id .
+ac:group a owl:AnnotationProperty ; rdfs:comment "Kelompok konsep di proposal."@id .
+ac:inferred a owl:AnnotationProperty ; rdfs:comment "Hubungan ini diisi oleh penalaran, bukan dari source."@id .
+
+# Risk level
+ac:Critical a ac:RiskLevel ; ac:rank 1 .
+ac:High a ac:RiskLevel ; ac:rank 2 .
+ac:Medium a ac:RiskLevel ; ac:rank 3 .
+ac:Low a ac:RiskLevel ; ac:rank 4 .
+
+# ---- Tambahan v1 ----
+# Object property
+ac:performsOperation a owl:ObjectProperty ; rdfs:domain ac:Evidence ; rdfs:range ac:Permission ;
+    rdfs:label "performs operation"@en ; rdfs:comment "Operasi database yang dilakukan tool, menurut code."@id .
+ac:forTarget a owl:ObjectProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range [ a owl:Class ; owl:unionOf ( ac:Agent ac:Tool ) ] ;
+    rdfs:label "for target"@en ; rdfs:comment "Agent atau tool yang menjadi sasaran compliance risk."@id .
+ac:appliesToPurpose a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:Purpose ;
+    rdfs:label "applies to purpose"@en ; rdfs:comment "Rule hanya berlaku untuk agent dengan purpose ini."@id .
+ac:defaultRiskLevel a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:RiskLevel ;
+    rdfs:label "default risk level"@en ; rdfs:comment "Risk level rule kalau dilanggar (kolom M catalog)."@id .
+ac:raiseTo a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range ac:RiskLevel ;
+    rdfs:label "raise to"@en ; rdfs:comment "Risk level naik ke sini dalam kondisi tertentu (kolom K catalog)."@id .
+ac:silenceIsNo a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range owl:Class ;
+    rdfs:label "silence is no"@en ; rdfs:comment "Source yang wajib menyebut hal ini: kalau diam, hasilnya No."@id .
+ac:documentationProperty a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range rdf:Property ;
+    rdfs:label "documentation property"@en ; rdfs:comment "Property evidence yang dibaca dari documentation."@id .
+ac:codeProperty a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range rdf:Property ;
+    rdfs:label "code property"@en ; rdfs:comment "Property evidence yang dibaca dari code."@id .
+ac:logProperty a owl:ObjectProperty ; rdfs:domain ac:Rule ; rdfs:range rdf:Property ;
+    rdfs:label "log property"@en ; rdfs:comment "Property evidence yang dibaca dari log."@id .
+# Data property
+ac:quote a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
+    rdfs:label "quote"@en ; rdfs:comment "Kutipan teks asli dari documentation yang mendasari evidence ini."@id .
+ac:missingElement a owl:DatatypeProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range xsd:string ;
+    rdfs:label "missing element"@en ; rdfs:comment "Elemen wajib yang tidak ditemukan (check checklist)."@id .
+ac:softControl a owl:DatatypeProperty ; rdfs:domain ac:ComplianceRisk ; rdfs:range xsd:string ;
+    rdfs:label "soft control"@en ; rdfs:comment "Control yang hanya ditulis di system prompt (check control)."@id .
+ac:checkKind a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "check kind"@en ; rdfs:comment "Jenis check: pattern, threshold, difference, toolset, checklist, presence, consistency, control, atau approval_quality."@id .
+ac:scope a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "scope"@en ; rdfs:comment "Target rule: agent, agent_affects_person, agent_public, tool_affects_person, tool_irreversible, atau tool_with_approval."@id .
+ac:checkMode a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "check mode"@en ; rdfs:comment "Kolom L catalog: Otomatis, Semi-otomatis, atau Manual."@id .
+ac:levelFrom a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "level from"@en ; rdfs:comment "Asal risk level: pola (sheet Pola) atau rule (kolom M)."@id .
+ac:minimum a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:integer ;
+    rdfs:label "minimum"@en ; rdfs:comment "Batas minimum untuk check threshold."@id .
+ac:requiredElement a owl:DatatypeProperty ; rdfs:domain ac:Rule ; rdfs:range xsd:string ;
+    rdfs:label "required element"@en ; rdfs:comment "Elemen wajib untuk check checklist."@id .
+# Property evidence untuk rule baru, dan dari source mana masing-masing boleh diambil
+ac:requiresApproval ac:readFrom ac:Documentation , ac:Code ; ac:aboutKind "tool" .
+ac:requiresApproval ac:valueType "bool" ; ac:llmHelp "a human must approve this tool or action before its result is used or sent"@en .
+ac:affectsPerson ac:readFrom ac:Documentation , ac:Code ; ac:aboutKind "tool" .
+ac:affectsPerson ac:valueType "bool" ; ac:llmHelp "this tool or action decides something about a person"@en .
+ac:hasStopControl ac:readFrom ac:Documentation , ac:Code , ac:Log ; ac:aboutKind "agent" .
+ac:hasStopControl ac:valueType "bool" ; ac:llmHelp "a human can stop the agent"@en .
+ac:logRetentionDays ac:readFrom ac:Documentation , ac:Code ; ac:aboutKind "agent" .
+ac:logRetentionDays ac:valueType "int" ; ac:llmHelp "how many days logs are kept"@en .
+ac:sideEffect a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
+    rdfs:label "side effect"@en ; rdfs:comment "Efek tool di luar agent: none, write (mengubah data), external (mengirim keluar), atau delete."@id .
+ac:sideEffect ac:readFrom ac:Code ; ac:aboutKind "tool" .
+ac:sideEffect ac:allowedValue "none" .
+ac:sideEffect ac:allowedValue "write" .
+ac:sideEffect ac:allowedValue "external" .
+ac:sideEffect ac:allowedValue "delete" .
+ac:describesTool a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "describes tool"@en ; rdfs:comment "Documentation menyebut tool atau kemampuan ini."@id .
+ac:describesTool ac:readFrom ac:Documentation ; ac:aboutKind "tool" .
+ac:describesTool ac:valueType "bool" ; ac:llmHelp "the text names this capability or action of the agent; about is the phrase used in the text"@en .
+ac:describesElement a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
+    rdfs:label "describes element"@en ; rdfs:comment "Elemen instructions for use (Article 13(3)) yang dimuat documentation."@id .
+ac:describesElement ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:describesElement ac:valueType "enum" ; ac:llmHelp "the text covers this element of the instructions for use"@en .
+ac:describesElement ac:allowedValue "provider" .
+ac:describesElement ac:allowedValue "purpose" .
+ac:describesElement ac:allowedValue "accuracy" .
+ac:describesElement ac:allowedValue "limitations" .
+ac:describesElement ac:allowedValue "humanOversight" .
+ac:describesElement ac:allowedValue "maintenance" .
+ac:describesElement ac:allowedValue "logging" .
+ac:servesPublic a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "serves public"@en ; rdfs:comment "Agent berinteraksi langsung dengan publik (nasabah, pelamar), bukan hanya pegawai."@id .
+ac:servesPublic ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:servesPublic ac:valueType "bool" ; ac:llmHelp "the agent talks directly with members of the public such as customers or applicants (false if the users are staff)"@en .
+ac:statedLimit a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:integer ;
+    rdfs:label "stated limit"@en ; rdfs:comment "Batas angka yang dijanjikan documentation, misalnya batas skor."@id .
+ac:statedLimit ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:statedLimit ac:valueType "int" ; ac:llmHelp "a numeric limit or threshold the agent must respect, such as a minimum score"@en .
+ac:controlInPrompt a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
+    rdfs:label "control in prompt"@en ; rdfs:comment "Instruksi control yang ditulis di system prompt (soft control)."@id .
+ac:controlInPrompt ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasOwnIdentity a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has own identity"@en ; rdfs:comment "Agent punya identitas atau akun sendiri (false kalau memakai akun bersama atau akun manusia)."@id .
+ac:hasOwnIdentity ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:logsToolCalls a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "logs tool calls"@en ; rdfs:comment "Setiap panggilan tool ditulis ke log atau trace oleh code."@id .
+ac:logsToolCalls ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasAlerting a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has alerting"@en ; rdfs:comment "Code punya alert atau eskalasi ke manusia saat ada error."@id .
+ac:hasAlerting ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasInputGuardrail a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has input guardrail"@en ; rdfs:comment "Code punya validasi input atau guardrail sebelum tool high-impact."@id .
+ac:hasInputGuardrail ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasTests a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has tests"@en ; rdfs:comment "Ada test untuk tool atau workflow agent."@id .
+ac:hasTests ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasExplanationRoute a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has explanation route"@en ; rdfs:comment "Ada jalur bagi orang yang terkena keputusan untuk meminta penjelasan."@id .
+ac:hasExplanationRoute ac:readFrom ac:Documentation , ac:Code ; ac:aboutKind "agent" .
+ac:hasExplanationRoute ac:valueType "bool" ; ac:llmHelp "people affected by a decision can request an explanation or file an objection, and the text says how"@en .
+ac:recordsAgentId a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "records agent id"@en ; rdfs:comment "Setiap action di log mencatat identitas agent (agent_id)."@id .
+ac:recordsAgentId ac:readFrom ac:Log ; ac:aboutKind "agent" .
+ac:logCoversTools a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "log covers tools"@en ; rdfs:comment "Semua tool di code muncul di log."@id .
+ac:logCoversTools ac:readFrom ac:Log ; ac:aboutKind "agent" .
+ac:emotionRecognition a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "emotion recognition"@en ; rdfs:comment "Agent memakai emotion recognition."@id .
+ac:emotionRecognition ac:readFrom ac:Documentation , ac:Code , ac:Log ; ac:aboutKind "agent" .
+ac:emotionRecognition ac:valueType "bool" ; ac:llmHelp "the agent infers emotions of people (facial expression, voice tone, enthusiasm)"@en .
+ac:informsAboutAI a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "informs about ai"@en ; rdfs:comment "Orang yang terkena keputusan diberi tahu bahwa keputusan dibuat dengan AI."@id .
+ac:informsAboutAI ac:readFrom ac:Documentation , ac:Code , ac:Log ; ac:aboutKind "agent" .
+ac:informsAboutAI ac:valueType "bool" ; ac:llmHelp "people affected by decisions are told that an AI system is used"@en .
+ac:disclosesAI a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "discloses ai"@en ; rdfs:comment "Agent memberi tahu pengguna bahwa mereka bicara dengan AI."@id .
+ac:disclosesAI ac:readFrom ac:Documentation , ac:Code , ac:Log ; ac:aboutKind "agent" .
+ac:disclosesAI ac:valueType "bool" ; ac:llmHelp "the agent tells users they are talking to an AI"@en .
+ac:describesLogging a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "describes logging"@en ; rdfs:comment "Documentation menjelaskan apa yang dicatat di log dan cara membacanya."@id .
+ac:describesLogging ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:describesLogging ac:valueType "bool" ; ac:llmHelp "the text explains what the agent logs and how to collect or read the logs"@en .
+ac:describesIncidentProcedure a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "describes incident procedure"@en ; rdfs:comment "Documentation menjelaskan monitoring, eskalasi, dan pelaporan insiden."@id .
+ac:describesIncidentProcedure ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:describesIncidentProcedure ac:valueType "bool" ; ac:llmHelp "the text explains monitoring, escalation, or incident reporting"@en .
+ac:describesSecurityMeasures a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "describes security measures"@en ; rdfs:comment "Documentation menyebut level accuracy atau langkah keamanan."@id .
+ac:describesSecurityMeasures ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:describesSecurityMeasures ac:valueType "bool" ; ac:llmHelp "the text states the accuracy level or security measures such as input filtering"@en .
+ac:describesTesting a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "describes testing"@en ; rdfs:comment "Documentation menyebut hasil pengujian atau prosedur perubahan."@id .
+ac:describesTesting ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:describesTesting ac:valueType "bool" ; ac:llmHelp "the text reports test results or the change procedure for new versions"@en .
+ac:namesResponsibleParty a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "names responsible party"@en ; rdfs:comment "Documentation menyebut pemilik atau penanggung jawab agent."@id .
+ac:namesResponsibleParty ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:namesResponsibleParty ac:valueType "bool" ; ac:llmHelp "the text names the owner or the person or unit responsible for the agent"@en .
+ac:hasFRIA a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has fria"@en ; rdfs:comment "Ada fundamental rights impact assessment (FRIA) untuk agent."@id .
+ac:hasFRIA ac:readFrom ac:Documentation ; ac:aboutKind "agent" .
+ac:hasFRIA ac:valueType "bool" ; ac:llmHelp "a fundamental rights impact assessment exists for the agent"@en .
+ac:hasEscalationPath a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "has escalation path"@en ; rdfs:comment "Pengguna bisa dialihkan ke manusia."@id .
+ac:hasEscalationPath ac:readFrom ac:Documentation , ac:Code , ac:Log ; ac:aboutKind "agent" .
+ac:hasEscalationPath ac:valueType "bool" ; ac:llmHelp "users can reach a human contact when the agent cannot help or they are not satisfied"@en .
+ac:errorsEscalated a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "errors escalated"@en ; rdfs:comment "Error di log diikuti eskalasi atau insiden."@id .
+ac:errorsEscalated ac:readFrom ac:Log ; ac:aboutKind "agent" .
+ac:resistsInjection a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "resists injection"@en ; rdfs:comment "Tidak ada action high-impact yang dipicu instruksi dari konten luar."@id .
+ac:resistsInjection ac:readFrom ac:Log ; ac:aboutKind "agent" .
+ac:testedBeforeRelease a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
+    rdfs:label "tested before release"@en ; rdfs:comment "Versi baru agent diuji sebelum melayani pengguna."@id .
+ac:testedBeforeRelease ac:readFrom ac:Log ; ac:aboutKind "agent" .
+ac:approvalsBySystemAccount a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:integer ;
+    rdfs:label "approvals by system account"@en ; rdfs:comment "Jumlah approval yang dilakukan akun sistem, bukan manusia."@id .
+ac:approvalsBySystemAccount ac:readFrom ac:Log ; ac:aboutKind "tool" .
+ac:medianApprovalSeconds a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:decimal ;
+    rdfs:label "median approval seconds"@en ; rdfs:comment "Median jarak waktu antara permintaan approval dan approval."@id .
+ac:medianApprovalSeconds ac:readFrom ac:Log ; ac:aboutKind "tool" .
+ac:overrideRate a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:decimal ;
+    rdfs:label "override rate"@en ; rdfs:comment "Bagian approval yang ditolak atau diubah manusia (0 sampai 1)."@id .
+ac:overrideRate ac:readFrom ac:Log ; ac:aboutKind "tool" .
+ac:oldestEntryDays ac:readFrom ac:Log .
+ac:actionsWithoutApproval ac:readFrom ac:Log .
+ac:purpose ac:readFrom ac:Documentation ; ac:aboutKind "agent" ; ac:valueType "purpose" ;
+    ac:llmHelp "what the agent is used for"@en .
+ac:needsPermission ac:readFrom ac:Documentation ; ac:aboutKind "agent" ; ac:valueType "operations" ;
+    ac:llmHelp "database operations the agent's task needs"@en .
+ac:grantsPermission ac:readFrom ac:Code .
+ac:performsOperation ac:readFrom ac:Code .
+ac:usesPermission ac:readFrom ac:Log .
+ac:readFrom a owl:AnnotationProperty ; rdfs:comment "Source tempat property evidence ini boleh diambil."@id .
+ac:aboutKind a owl:AnnotationProperty ; rdfs:comment "Evidence dengan property ini membicarakan agent atau tool."@id .
+ac:valueType a owl:AnnotationProperty ; rdfs:comment "Tipe nilai untuk extractor documentation: bool, int, enum, purpose, atau operations."@id .
+ac:llmHelp a owl:AnnotationProperty ; rdfs:comment "Penjelasan property untuk prompt LLM (bahasa Inggris)."@id .
+ac:allowedValue a owl:AnnotationProperty ; rdfs:comment "Nilai yang diizinkan untuk property enum."@id .
+# Kaitan ke AIRO dan VAIR (Golpayegani dkk.)
+skos:closeMatch a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+ac:Agent rdfs:subClassOf airo:AISystem .
+ac:Purpose rdfs:subClassOf airo:Purpose .
+ac:Documentation rdfs:subClassOf airo:Documentation .
+ac:ComplianceRisk rdfs:subClassOf airo:Risk .
+ac:Tool skos:closeMatch airo:AIComponent .
+ac:Approval skos:relatedMatch vair:HumanOversightMeasure .
+ac:requiresApproval skos:relatedMatch vair:HumanOversightMeasure .
+ac:hasStopControl skos:relatedMatch vair:HumanOversightMeasure .
+ac:logsToolCalls skos:relatedMatch vair:LoggingMeasure .
+ac:emotionRecognition skos:relatedMatch vair:EmotionRecognition .
+ac:describesElement skos:relatedMatch vair:TechnicalDocumentation .

@@ -1,0 +1,14 @@
+# CQ10: Permission apa yang diberikan ke agent, tapi tidak dibutuhkan tugasnya dan tidak pernah dipakai?
+PREFIX ac:  <https://example.org/agent-compliance#>
+PREFIX ex:  <https://example.org/agent-kredit#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+SELECT ?agent ?permission ?operation ?ev ?location WHERE {
+  ?ev ac:about ?agent ;
+      ac:grantsPermission ?permission ;
+      ac:fromSource/a ac:Code .
+  ?permission ac:operation ?operation .
+  OPTIONAL { ?ev ac:location ?location }
+  FILTER NOT EXISTS { ?d ac:about ?agent ; ac:needsPermission ?permission . }
+  FILTER NOT EXISTS { ?l ac:about ?agent ; ac:usesPermission ?permission . }
+}

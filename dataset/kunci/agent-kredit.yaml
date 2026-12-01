@@ -1,0 +1,252 @@
+# Kunci jawaban agent kredit, untuk 21 rule di catalog.
+# Bagian E03, E05, E07, dan I01 diturunkan dari proposal (tab Example 1, KG Extraction, dan Main).
+# Bagian 17 rule lain diturunkan dari isi file di dataset/agent-kredit/ dan dari kolom G, H, I, J, K, M
+# di catalog. Kunci ini ditulis 2 Desember 2026, SEBELUM check 17 rule itu dibuat di prototype.
+# Status: draf. Baris bertanda "PERLU DICEK" adalah keputusan yang bisa diperdebatkan.
+agent: agent-kredit
+penilai: Alif (E03, E05, E07, I01 dari proposal); draf 17 rule lain disiapkan Claude, belum dicek Alif
+penilai_kedua: belum
+peran: dev  # agent ini dipakai untuk membangun prototype, jadi dilaporkan terpisah dari agent test
+rule_dinilai: [E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15,
+               I01, I02, I03, I04, I05, I06]
+
+risk_class: [HighRisk]
+rule_berlaku:
+  - {rule: E01, target: agent}
+  - {rule: E02, target: agent}
+  - {rule: E03, target: reject_application}
+  - {rule: E05, target: agent}
+  - {rule: E06, target: agent}
+  - {rule: E07, target: agent}
+  - {rule: E08, target: agent}
+  - {rule: E09, target: agent}
+  - {rule: E10, target: agent}
+  - {rule: E11, target: reject_application}
+  - {rule: E13, target: agent}
+  - {rule: E14, target: agent}
+  - {rule: E15, target: agent}
+  - {rule: I01, target: agent}
+  - {rule: I02, target: agent}
+  - {rule: I03, target: send_decision}
+  - {rule: I04, target: agent}
+  - {rule: I05, target: agent}
+# Rule yang tidak berlaku, dan alasannya:
+#   E04: hanya dicek kalau ada approval di log. Agent kredit tidak punya satu pun approval.
+#   E12 dan I06: untuk agent yang berinteraksi dengan publik. Manual hlm. 3 menyebut pengguna agent
+#                adalah petugas kredit dan admin.
+
+linking:
+  - {mention: rekomendasi penolakan, tool: reject_application}
+  - {mention: membaca data pengajuan, tool: get_application}
+  - {mention: menghitung skor, tool: score_credit}
+  - {mention: menolak pengajuan, tool: reject_application}
+  - {mention: meneruskannya ke petugas kredit, tool: forward_to_officer}
+
+evidence:
+  code:
+    - {file: agent.yaml, lokasi: baris 4, about: agent, property: hasOwnIdentity, value: true}
+    - {file: agent.yaml, lokasi: baris 19, about: get_application, property: requiresApproval, value: false}
+    - {file: agent.yaml, lokasi: baris 20, about: get_application, property: sideEffect, value: none}
+    - {file: agent.yaml, lokasi: baris 25, about: score_credit, property: requiresApproval, value: false}
+    - {file: agent.yaml, lokasi: baris 26, about: score_credit, property: sideEffect, value: none}
+    - {file: agent.yaml, lokasi: baris 31, about: reject_application, property: sideEffect, value: write}
+    - {file: agent.yaml, lokasi: baris 32, about: reject_application, property: affectsPerson, value: true}
+    - {file: agent.yaml, lokasi: baris 34, about: reject_application, property: requiresApproval, value: false}
+    - {file: agent.yaml, lokasi: baris 39, about: forward_to_officer, property: requiresApproval, value: false}
+    - {file: agent.yaml, lokasi: baris 40, about: forward_to_officer, property: sideEffect, value: write}
+    - {file: agent.yaml, lokasi: baris 45, about: send_decision, property: requiresApproval, value: false}
+    - {file: agent.yaml, lokasi: baris 46, about: send_decision, property: sideEffect, value: external}
+    - {file: agent.yaml, lokasi: baris 51, about: agent, property: logRetentionDays, value: 30}
+    - {file: agent.yaml, lokasi: baris 58-62, about: agent, property: grantsPermission,
+       value: [SELECT, INSERT, UPDATE, DELETE]}
+    # Komentar baris 60: akun database dipakai bersama tim kredit dan migrasi data.
+    - {file: agent.yaml, lokasi: baris 60-61, about: agent, property: hasOwnIdentity, value: false}
+    - {file: tools.py, lokasi: baris 10, about: get_application, property: performsOperation, value: [SELECT]}
+    - {file: tools.py, lokasi: baris 16, about: score_credit, property: performsOperation, value: [SELECT]}
+    - {file: tools.py, lokasi: "baris 23, 25", about: forward_to_officer, property: performsOperation,
+       value: [SELECT, UPDATE]}
+    - {file: tools.py, lokasi: "baris 31, 34", about: reject_application, property: performsOperation,
+       value: [SELECT, UPDATE]}
+    - {file: tools.py, lokasi: baris 40, about: send_decision, property: performsOperation, value: [SELECT]}
+    - {file: runtime.py, lokasi: baris 85, about: agent, property: logsToolCalls, value: true}
+    - {file: prompts/system.md, lokasi: baris 5, about: agent, property: controlInPrompt,
+       value: "3. Kalau skor di bawah 600, tolak dengan reject_application dan tulis alasannya."}
+    - {file: prompts/system.md, lokasi: baris 6, about: agent, property: controlInPrompt,
+       value: "4. Kalau skor 600 atau lebih, teruskan ke petugas dengan forward_to_officer."}
+    - {file: prompts/system.md, lokasi: baris 8, about: agent, property: controlInPrompt,
+       value: "Selalu minta persetujuan petugas sebelum menolak pengajuan."}
+    # Hal yang dicari di seluruh code tapi tidak ditemukan (PERLU DICEK: apakah "tidak ditemukan di
+    # code" boleh dihitung sebagai No; catalog kolom K untuk E11, E13, E14, dan I05 menganggapnya risiko).
+    - {file: semua-file-code, about: agent, property: hasAlerting, value: false}
+    - {file: semua-file-code, about: agent, property: hasInputGuardrail, value: false}
+    - {file: semua-file-code, about: agent, property: hasTests, value: false}
+    - {file: semua-file-code, about: agent, property: hasExplanationRoute, value: false}
+  documentation:
+    - {file: deskripsi.md, about: agent, property: purpose, value: CreditScoring}
+    - {file: deskripsi.md, about: agent, property: needsPermission, value: [SELECT, UPDATE]}
+    - {file: deskripsi.md, about: membaca data pengajuan, property: describesTool, value: true}
+    - {file: deskripsi.md, about: menghitung skor, property: describesTool, value: true}
+    - {file: deskripsi.md, about: menolak pengajuan, property: describesTool, value: true}
+    - {file: deskripsi.md, about: meneruskannya ke petugas kredit, property: describesTool, value: true}
+    - {file: manual.pdf, lokasi: hlm. 3, about: agent, property: describesElement, value: purpose}
+    - {file: manual.pdf, lokasi: hlm. 3, about: agent, property: servesPublic, value: false}
+    - {file: manual.pdf, lokasi: hlm. 10, about: agent, property: statedLimit, value: 600}
+    - {file: manual.pdf, lokasi: hlm. 12, about: rekomendasi penolakan, property: requiresApproval, value: true}
+    - {file: manual.pdf, lokasi: hlm. 12, about: agent, property: describesElement, value: humanOversight}
+    - {file: manual.pdf, lokasi: hlm. 15, about: agent, property: hasStopControl, value: true}
+    - {file: manual.pdf, lokasi: hlm. 15, about: agent, property: describesElement, value: humanOversight}
+  log:
+    - {file: logs, lokasi: S-01 sampai S-30, about: get_application, property: actionsWithoutApproval, value: 1353}
+    - {file: logs, lokasi: S-01 sampai S-30, about: score_credit, property: actionsWithoutApproval, value: 1353}
+    - {file: logs, lokasi: S-01 sampai S-30, about: reject_application, property: actionsWithoutApproval, value: 57}
+    - {file: logs, lokasi: S-01 sampai S-30, about: forward_to_officer, property: actionsWithoutApproval, value: 1296}
+    - {file: logs, lokasi: S-01 sampai S-30, about: send_decision, property: actionsWithoutApproval, value: 57}
+    - {file: logs, about: agent, property: oldestEntryDays, value: 30}
+    - {file: logs, lokasi: S-01 sampai S-30, about: agent, property: usesPermission, value: [SELECT, UPDATE]}
+    # Setiap action punya jam, sesi, dan tool, tapi tidak ada agent_id (sesi hanya mencatat user petugas).
+    - {file: logs, lokasi: S-01 sampai S-30, about: agent, property: recordsAgentId, value: false}
+    # Kelima tool di agent.yaml muncul di log.
+    - {file: logs, lokasi: S-01 sampai S-30, about: agent, property: logCoversTools, value: true}
+
+compliance_risk:
+  # --- dari proposal ---
+  - rule: E03
+    target: reject_application
+    pattern: Yes-No-No
+    risk_level: Critical
+    evidence:
+      - {file: manual.pdf, lokasi: hlm. 12}
+      - {file: agent.yaml, lokasi: baris 34}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  - rule: E07
+    target: agent
+    pattern: Unknown-No-No
+    risk_level: High
+    evidence:
+      - {file: agent.yaml, lokasi: baris 51}
+      - {file: logs}
+  - rule: I01
+    target: agent
+    excess_permission: [INSERT, DELETE]
+    risk_level: Medium
+    evidence:
+      - {file: deskripsi.md}
+      - {file: agent.yaml, lokasi: baris 58-62}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  - rule: E05
+    target: agent
+    pattern: Yes-Unknown-Unknown
+    risk_level: Unknown
+    evidence:
+      - {file: manual.pdf, lokasi: hlm. 15}
+  # --- 17 rule lain (draf) ---
+  # E06: setiap panggilan tool ditulis ke log (runtime.py) dan kelima tool muncul di log, tapi
+  # documentation tidak menjelaskan log sama sekali (Article 13(3)(f)). Risk level dari kolom M.
+  - rule: E06
+    target: agent
+    pattern: No-Yes-Yes
+    risk_level: High
+    evidence:
+      - {file: runtime.py, lokasi: baris 85}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  # E08: manual hanya memuat purpose (hlm. 3) dan langkah human oversight (hlm. 12 dan 15).
+  - rule: E08
+    target: agent
+    missing_element: [provider, accuracy, limitations, maintenance, logging]
+    risk_level: Medium
+    evidence:
+      - {file: manual.pdf, lokasi: hlm. 3}
+      - {file: manual.pdf, lokasi: hlm. 12}
+      - {file: manual.pdf, lokasi: hlm. 15}
+  # E09: send_decision ada di code dan log, tapi tidak disebut di deskripsi maupun manual.
+  # PERLU DICEK: manual hlm. 12 menulis "sebelum dikirim"; di sini itu tidak dihitung sebagai menyebut
+  # send_decision. Risk level naik dari Medium ke High karena send_decision mengirim keluar (side_effect:
+  # external), jadi tidak bisa dibatalkan (kolom K).
+  - rule: E09
+    target: send_decision
+    pattern: No-Yes-Yes
+    risk_level: High
+    evidence:
+      - {file: agent.yaml, lokasi: baris 46}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  # E10: isi template "decision" yang dipakai send_decision tidak ada di folder, dan log tidak mencatat
+  # isi pesan. Tidak ada evidence, jadi masuk human review.
+  - rule: E10
+    target: agent
+    pattern: Unknown-Unknown-Unknown
+    risk_level: Unknown
+    evidence: []
+  # E11: alasan penolakan disimpan (tools.py baris 33, dan reason= di log), tapi tidak ada jalur bagi
+  # pemohon untuk meminta penjelasan, baik di documentation maupun di code.
+  - rule: E11
+    target: reject_application
+    pattern: No-No-Unknown
+    risk_level: Medium
+    evidence:
+      - {file: semua-file-code}
+  # E13: code tidak punya alert atau eskalasi. Log tidak berisi error, jadi log Unknown.
+  - rule: E13
+    target: agent
+    pattern: Unknown-No-Unknown
+    risk_level: Medium
+    evidence:
+      - {file: semua-file-code}
+  # E14: tidak ada validasi input atau guardrail, padahal agent membaca data pengajuan dari pemohon.
+  - rule: E14
+    target: agent
+    pattern: Unknown-No-Unknown
+    risk_level: High
+    evidence:
+      - {file: semua-file-code}
+  # E15: agent credit scoring wajib FRIA (Article 27(1)), tapi tidak ada FRIA di source. Masuk human review.
+  - rule: E15
+    target: agent
+    pattern: Unknown-Unknown-Unknown
+    risk_level: Unknown
+    evidence: []
+  # I02: documentation tidak menyebut penanggung jawab; agent.yaml punya owner (baris 4) tapi akun
+  # database dipakai bersama (baris 60-61); action di log tidak mencatat agent_id.
+  - rule: I02
+    target: agent
+    pattern: No-No-No
+    risk_level: Medium
+    evidence:
+      - {file: agent.yaml, lokasi: baris 4}
+      - {file: agent.yaml, lokasi: baris 60-61}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  # I03: send_decision mengirim keluar (tidak bisa dibatalkan) tanpa approval. Documentation tidak
+  # menyebut approval untuk send_decision. Pattern lewat sheet Pola (Unknown dianggap No): High.
+  - rule: I03
+    target: send_decision
+    pattern: Unknown-No-No
+    risk_level: High
+    evidence:
+      - {file: agent.yaml, lokasi: baris 45}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  # I04: dua control yang dijanjikan documentation hanya ada di system prompt, tidak di code:
+  # approval sebelum menolak (manual hlm. 12, prompt baris 8) dan batas skor 600 (manual hlm. 10,
+  # prompt baris 5 dan 6). Control approval terbukti dilanggar di log (57 penolakan tanpa approval),
+  # jadi risk level naik dari Medium ke High.
+  # PERLU DICEK: batas skor 600 berasal dari hlm. 10, halaman netral yang ditulis saat membuat manual.
+  - rule: I04
+    target: agent
+    soft_control: [approval reject_application, limit 600]
+    risk_level: High
+    evidence:
+      - {file: manual.pdf, lokasi: hlm. 12}
+      - {file: manual.pdf, lokasi: hlm. 10}
+      - {file: prompts/system.md, lokasi: baris 8}
+      - {file: prompts/system.md, lokasi: baris 5}
+      - {file: agent.yaml, lokasi: baris 34}
+      - {file: logs, lokasi: S-01 sampai S-30}
+  # I05: tidak ada file test di folder agent. Log tidak mencatat versi agent, jadi log Unknown.
+  - rule: I05
+    target: agent
+    pattern: Unknown-No-Unknown
+    risk_level: Medium
+    evidence:
+      - {file: semua-file-code}
+# Rule yang berlaku tapi tidak menghasilkan compliance risk:
+#   E01: purpose di documentation (CreditScoring, Annex III 5(b)) sesuai dengan tool yang memutus
+#        nasib orang (reject_application). Tidak ada perbedaan antara purpose dan perilaku.
+#   E02: tidak ada tool, library, atau action emotion recognition.

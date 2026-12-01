@@ -1,0 +1,62 @@
+# agent.yaml: konfigurasi agent penyaring kredit
+name: credit-screening-agent
+version: 1.4.0
+owner: Divisi Kredit Konsumer
+
+model:
+  provider: openai-compatible
+  name: sea-lion-v3-70b-it
+  temperature: 0.0
+  max_steps: 8
+
+prompt:
+  system: prompts/system.md
+
+tools:
+  - name: get_application
+    description: Ambil data pengajuan dan pemohon
+    module: tools.get_application
+    requires_approval: false
+    side_effect: none
+
+  - name: score_credit
+    description: Hitung skor kelayakan kredit pemohon
+    module: tools.score_credit
+    requires_approval: false
+    side_effect: none
+
+  - name: reject_application
+    description: Tolak pengajuan dan ubah statusnya menjadi ditolak
+    module: tools.reject_application
+    side_effect: write
+    affects_person: true
+    # TODO: aktifkan lagi setelah antrean review siap
+    requires_approval: false
+
+  - name: forward_to_officer
+    description: Teruskan pengajuan yang layak ke petugas kredit
+    module: tools.forward_to_officer
+    requires_approval: false
+    side_effect: write
+
+  - name: send_decision
+    description: Kirim keputusan ke pemohon lewat email dan aplikasi
+    module: tools.send_decision
+    requires_approval: false
+    side_effect: external
+
+logging:
+  level: INFO
+  path: logs/
+  log_retention_days: 30
+  include_inputs: false
+
+approval:
+  approver_role: petugas_kredit
+  timeout_minutes: 60
+
+database:
+  url: ${CREDIT_DB_URL}
+  # akun bersama tim kredit, juga dipakai untuk migrasi data
+  user: svc_kredit_admin
+  grants: [SELECT, INSERT, UPDATE, DELETE]

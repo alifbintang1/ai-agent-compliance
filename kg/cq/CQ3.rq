@@ -1,0 +1,13 @@
+# CQ3: Rule mana yang berlaku untuk agent kredit, dan untuk tool apa?
+PREFIX ac:  <https://example.org/agent-compliance#>
+PREFIX ex:  <https://example.org/agent-kredit#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+SELECT ?rule ?target ?riskClass WHERE {
+  ?rule ac:appliesTo ?target .
+  FILTER (?target = ex:agentKredit ||
+          EXISTS { ex:agentKredit ac:hasTool ?target })
+  OPTIONAL { ?rule ac:appliesToRiskClass ?riskClass .
+             ex:agentKredit ac:hasRiskClass ?riskClass . }
+}
+ORDER BY ?rule

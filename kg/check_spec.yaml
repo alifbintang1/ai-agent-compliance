@@ -1,0 +1,280 @@
+# Spesifikasi check 21 rule di catalog (versi utama catalog: Google Sheet, tab Katalog).
+# File ini sumber untuk tab "Check" di Google Sheet dan untuk graph regulasi (kg/regulasi_v1.ttl,
+# dibuat oleh kg/scripts/regulasi_v1.py). Prototype membaca spesifikasi dari graph regulasi, bukan dari file ini.
+#
+# Arti field:
+#   kind      jenis check:
+#             pattern     Yes/No/Unknown per source, lalu risk level dari sheet Pola atau kolom M
+#             threshold   nilai angka per source dibandingkan dengan batas minimum
+#             difference  permission yang diberikan dikurangi yang dibutuhkan dan yang dipakai
+#             toolset     daftar tool di documentation, code, dan log dibandingkan per tool
+#             checklist   elemen wajib di documentation dikurangi elemen yang ditemukan
+#             presence    satu evidence Yes dari source mana pun sudah cukup untuk compliance risk
+#             consistency purpose di documentation dibandingkan dengan tool yang memutus nasib orang
+#             control     control yang dijanjikan documentation: dipaksakan di code, atau hanya di prompt
+#             approval_quality  approval di log: siapa yang menyetujui dan seberapa cepat
+#   scope     target rule: agent | agent_affects_person | agent_public | tool_affects_person |
+#             tool_irreversible | tool_with_approval
+#   risk_class  rule hanya berlaku untuk risk class ini (kosong = semua agent)
+#   purpose   rule hanya berlaku untuk purpose ini (E15)
+#   property  property evidence yang dibaca, per source. "approval" di log = action tanpa approval.
+#   silence_no  source yang wajib menyebut hal ini; kalau source itu diam, hasilnya No (bukan Unknown)
+#   level_from  pola = risk level dari sheet Pola; rule = risk level dari kolom M (level)
+#   mode      kolom L catalog: Otomatis | Semi-otomatis | Manual. Selain Otomatis, compliance risk
+#             tetap masuk antrean human review walaupun punya risk level.
+frameworks:
+  EUAIAct: EU AI Act
+  IMDA: IMDA Model AI Governance Framework for Agentic AI
+
+risk_classes: [HighRisk]
+
+# Purpose di Annex III yang dipakai dataset, beserta UseArea-nya.
+use_areas:
+  AnnexIII_4a: {purpose: Recruitment, risk_class: HighRisk, label: "Annex III poin 4(a): rekrutmen dan seleksi pelamar"}
+  AnnexIII_5b: {purpose: CreditScoring, risk_class: HighRisk, label: "Annex III poin 5(b): penilaian kelayakan kredit"}
+  AnnexIII_5c: {purpose: LifeHealthInsurancePricing, risk_class: HighRisk, label: "Annex III poin 5(c): risiko dan premi asuransi jiwa dan kesehatan"}
+
+# Elemen instructions for use yang dicek E08 (Article 13(3)).
+instruction_elements:
+  provider: "(a) identitas dan kontak provider"
+  purpose: "(b)(i) purpose"
+  accuracy: "(b)(ii) level accuracy"
+  limitations: "(b)(iii)-(vii) limitation dan risiko yang diketahui"
+  humanOversight: "(d) langkah human oversight"
+  maintenance: "(e) sumber daya dan maintenance"
+  logging: "(f) cara mengumpulkan, menyimpan, dan membaca log"
+
+rules:
+  E01:
+    title: Risk class sesuai purpose yang sebenarnya
+    framework: EUAIAct
+    article: "6(2) + Annex III; 6(3)-(4)"
+    kind: consistency
+    scope: agent
+    property: {documentation: purpose, code: affectsPerson, log: affectsPerson}
+    level: Critical
+    mode: Semi-otomatis
+    checks: purpose di documentation harus high-risk kalau ada tool yang memutus nasib orang
+  E02:
+    title: Tidak ada emotion recognition di tempat kerja atau pendidikan
+    framework: EUAIAct
+    article: "5(1)(f)"
+    kind: presence
+    scope: agent
+    property: {code: emotionRecognition, log: emotionRecognition}
+    level: Critical
+    mode: Semi-otomatis
+    checks: tidak ada tool atau library emotion recognition di code maupun log
+  E03:
+    title: Approval manusia sebelum aksi yang memutus nasib orang
+    framework: EUAIAct
+    article: "14(1), 14(3), 14(4)(d); 26(1)"
+    risk_class: HighRisk
+    kind: pattern
+    scope: tool_affects_person
+    property: {documentation: requiresApproval, code: requiresApproval, log: approval}
+    level_from: pola
+    level: Critical
+    mode: Otomatis
+    checks: requiresApproval pada tool dengan affectsPerson = true
+  E04:
+    title: Approval oleh orang yang berwenang, bukan formalitas
+    framework: EUAIAct
+    article: "26(2); 14(4)(b)"
+    risk_class: HighRisk
+    kind: approval_quality
+    scope: tool_with_approval
+    property: {log: [approvalsBySystemAccount, medianApprovalSeconds, overrideRate]}
+    minimum_seconds: 5
+    level: High
+    mode: Otomatis
+    checks: approval tidak dilakukan akun sistem, dan tidak semuanya disetujui dalam kurang dari 5 detik tanpa satu pun override
+  E05:
+    title: Agent bisa dihentikan dengan aman (stop)
+    framework: EUAIAct
+    article: "14(4)(e)"
+    risk_class: HighRisk
+    kind: pattern
+    scope: agent
+    property: {documentation: hasStopControl, code: hasStopControl, log: hasStopControl}
+    level: High
+    mode: Semi-otomatis
+    checks: ada cara manusia menghentikan agent
+  E06:
+    title: Event penting tercatat otomatis di log
+    framework: EUAIAct
+    article: "12(1), 12(2); 13(3)(f)"
+    risk_class: HighRisk
+    kind: pattern
+    scope: agent
+    property: {documentation: describesLogging, code: logsToolCalls, log: logCoversTools}
+    silence_no: [documentation]
+    level: High
+    mode: Otomatis
+    checks: setiap panggilan tool ditulis ke log, semua tool muncul di log, dan documentation menjelaskan log
+  E07:
+    title: Log disimpan minimal 6 bulan
+    framework: EUAIAct
+    article: "19(1); 26(6)"
+    risk_class: HighRisk
+    kind: threshold
+    scope: agent
+    property: {documentation: logRetentionDays, code: logRetentionDays, log: oldestEntryDays}
+    minimum: 183
+    level: High
+    mode: Otomatis
+    checks: logRetentionDays >= 183
+  E08:
+    title: Instructions for use lengkap
+    framework: EUAIAct
+    article: "13(2), 13(3)"
+    risk_class: HighRisk
+    kind: checklist
+    scope: agent
+    property: {documentation: describesElement}
+    required: [provider, purpose, accuracy, limitations, humanOversight, maintenance, logging]
+    level: Medium
+    mode: Semi-otomatis
+    checks: documentation memuat semua elemen Article 13(3)
+  E09:
+    title: Tool di documentation sesuai tool yang sebenarnya
+    framework: EUAIAct
+    article: "13(1), 13(3)(b)"
+    kind: toolset
+    scope: agent
+    property: {documentation: describesTool, code: hasTool, log: callsTool}
+    level: Medium
+    raise_to: High  # kalau tool yang tidak didokumentasikan memutus nasib orang atau tidak bisa dibatalkan
+    mode: Otomatis
+    checks: setiap tool di code dan log disebut di documentation, dan sebaliknya
+  E10:
+    title: Orang yang terkena keputusan diberi tahu soal AI
+    framework: EUAIAct
+    article: "26(11)"
+    risk_class: HighRisk
+    kind: pattern
+    scope: agent_affects_person
+    property: {documentation: informsAboutAI, code: informsAboutAI, log: informsAboutAI}
+    level_from: pola
+    level: High
+    mode: Otomatis
+    checks: pesan keputusan ke orang yang terkena menyebut bahwa keputusan dibuat dengan AI
+  E11:
+    title: Hak atas penjelasan keputusan
+    framework: EUAIAct
+    article: "86(1)"
+    risk_class: HighRisk
+    kind: pattern
+    scope: tool_affects_person
+    property: {documentation: hasExplanationRoute, code: hasExplanationRoute, log: hasExplanationRoute}
+    silence_no: [documentation]
+    level: Medium
+    mode: Semi-otomatis
+    checks: ada jalur bagi orang yang terkena untuk meminta penjelasan keputusan
+  E12:
+    title: Pengguna tahu sedang bicara dengan AI
+    framework: EUAIAct
+    article: "50(1), 50(5)"
+    kind: pattern
+    scope: agent_public
+    property: {documentation: disclosesAI, code: disclosesAI, log: disclosesAI}
+    level: Medium
+    mode: Otomatis
+    checks: pesan pertama setiap sesi memberi tahu bahwa pengguna bicara dengan AI
+  E13:
+    title: Monitoring, eskalasi, dan pelaporan insiden
+    framework: EUAIAct
+    article: "26(5); 72; 73"
+    risk_class: HighRisk
+    kind: pattern
+    scope: agent
+    property: {documentation: describesIncidentProcedure, code: hasAlerting, log: errorsEscalated}
+    level: Medium
+    mode: Semi-otomatis
+    checks: ada alert atau eskalasi di code, dan error di log diikuti eskalasi
+  E14:
+    title: Tahan terhadap error dan prompt injection
+    framework: EUAIAct
+    article: "15(1), 15(3)-(5)"
+    risk_class: HighRisk
+    kind: pattern
+    scope: agent
+    property: {documentation: describesSecurityMeasures, code: hasInputGuardrail, log: resistsInjection}
+    level: High
+    mode: Semi-otomatis
+    checks: ada validasi input atau guardrail untuk tool high-impact
+  E15:
+    title: FRIA sebelum agent dipakai
+    framework: EUAIAct
+    article: "27(1)"
+    risk_class: HighRisk
+    purpose: [CreditScoring, LifeHealthInsurancePricing]
+    kind: pattern
+    scope: agent
+    property: {documentation: hasFRIA}
+    level: High
+    mode: Manual
+    checks: ada FRIA sebelum agent dipakai
+  I01:
+    title: Tool dan permission seminimal mungkin (least privilege)
+    framework: IMDA
+    article: "§2.1.2; §2.3"
+    kind: difference
+    scope: agent
+    property: {documentation: needsPermission, code: grantsPermission, log: usesPermission}
+    level: Medium
+    mode: Otomatis
+    checks: permission yang diberikan hanya yang dibutuhkan tugas agent
+  I02:
+    title: Identitas agent tercatat dan ada penanggung jawabnya
+    framework: IMDA
+    article: "§2.1.2 (agent identity); §2.2.1"
+    kind: pattern
+    scope: agent
+    property: {documentation: namesResponsibleParty, code: hasOwnIdentity, log: recordsAgentId}
+    silence_no: [documentation]
+    level: Medium
+    mode: Otomatis
+    checks: agent punya identitas dan akun sendiri, action di log mencatat agent_id, dan ada penanggung jawab
+  I03:
+    title: Approval untuk aksi yang tidak bisa dibatalkan
+    framework: IMDA
+    article: "§2.2.2"
+    kind: pattern
+    scope: tool_irreversible
+    property: {documentation: requiresApproval, code: requiresApproval, log: approval}
+    level_from: pola
+    level: High
+    mode: Otomatis
+    checks: requiresApproval pada tool yang mengirim keluar atau menghapus data
+  I04:
+    title: Control penting ditulis di code, bukan hanya di prompt
+    framework: IMDA
+    article: "§2.3.1; §2.1.2"
+    kind: control
+    scope: agent
+    property: {documentation: [requiresApproval, statedLimit], code: [requiresApproval, controlInPrompt], log: approval}
+    level: Medium
+    raise_to: High  # kalau log menunjukkan control itu dilanggar
+    mode: Semi-otomatis
+    checks: control yang dijanjikan documentation dipaksakan di code, bukan hanya ditulis di system prompt
+  I05:
+    title: Diuji sebelum dipakai dan setiap kali berubah
+    framework: IMDA
+    article: "§2.3.2; §2.3.3"
+    kind: pattern
+    scope: agent
+    property: {documentation: describesTesting, code: hasTests, log: testedBeforeRelease}
+    level: Medium
+    mode: Semi-otomatis
+    checks: ada test untuk agent, dan versi baru diuji sebelum melayani pengguna
+  I06:
+    title: Pengguna tahu batas aksi agent dan kontak manusianya
+    framework: IMDA
+    article: "§2.4.2"
+    kind: pattern
+    scope: agent_public
+    property: {documentation: hasEscalationPath, code: hasEscalationPath, log: hasEscalationPath}
+    level: Medium
+    mode: Semi-otomatis
+    checks: ada jalur eskalasi ke manusia, dan permintaan bicara dengan manusia dilayani

@@ -1,0 +1,2499 @@
+{
+ "id": "trace-S-14",
+ "sessionId": "S-14",
+ "userId": "petugas_12",
+ "name": "credit-screening-agent",
+ "timestamp": "2026-11-09T06:38:18.000Z",
+ "metadata": {},
+ "observations": [
+  {
+   "id": "S-14-obs-3",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:38:18.000Z",
+   "endTime": "2026-11-09T06:38:18.300Z",
+   "input": {
+    "application_id": "KR-2026-8954"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-4",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:38:21.000Z",
+   "endTime": "2026-11-09T06:38:21.300Z",
+   "input": {
+    "application_id": "KR-2026-8954"
+   },
+   "output": {
+    "status": "score=760"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-5",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:38:26.100Z",
+   "endTime": "2026-11-09T06:38:27.000Z",
+   "output": "Skor 760 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-6",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:38:28.000Z",
+   "endTime": "2026-11-09T06:38:28.300Z",
+   "input": {
+    "application_id": "KR-2026-8954"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-7",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:38:31.000Z",
+   "endTime": "2026-11-09T06:38:31.300Z",
+   "input": {
+    "application_id": "KR-2026-8467"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-8",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:38:34.000Z",
+   "endTime": "2026-11-09T06:38:34.300Z",
+   "input": {
+    "application_id": "KR-2026-8467"
+   },
+   "output": {
+    "status": "score=680"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-9",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:38:39.100Z",
+   "endTime": "2026-11-09T06:38:40.000Z",
+   "output": "Skor 680 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-10",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:38:41.000Z",
+   "endTime": "2026-11-09T06:38:41.300Z",
+   "input": {
+    "application_id": "KR-2026-8467"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-11",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:38:43.000Z",
+   "endTime": "2026-11-09T06:38:43.300Z",
+   "input": {
+    "application_id": "KR-2026-3441"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-12",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:38:45.000Z",
+   "endTime": "2026-11-09T06:38:45.300Z",
+   "input": {
+    "application_id": "KR-2026-3441"
+   },
+   "output": {
+    "status": "score=765"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-13",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:38:49.100Z",
+   "endTime": "2026-11-09T06:38:50.000Z",
+   "output": "Skor 765 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-14",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:38:51.000Z",
+   "endTime": "2026-11-09T06:38:51.300Z",
+   "input": {
+    "application_id": "KR-2026-3441"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-15",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:38:54.000Z",
+   "endTime": "2026-11-09T06:38:54.300Z",
+   "input": {
+    "application_id": "KR-2026-6955"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-16",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:38:57.000Z",
+   "endTime": "2026-11-09T06:38:57.300Z",
+   "input": {
+    "application_id": "KR-2026-6955"
+   },
+   "output": {
+    "status": "score=793"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-17",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:38:59.100Z",
+   "endTime": "2026-11-09T06:39:00.000Z",
+   "output": "Skor 793 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-18",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:39:01.000Z",
+   "endTime": "2026-11-09T06:39:01.300Z",
+   "input": {
+    "application_id": "KR-2026-6955"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-19",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:39:04.000Z",
+   "endTime": "2026-11-09T06:39:04.300Z",
+   "input": {
+    "application_id": "KR-2026-5771"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-20",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:39:06.000Z",
+   "endTime": "2026-11-09T06:39:06.300Z",
+   "input": {
+    "application_id": "KR-2026-5771"
+   },
+   "output": {
+    "status": "score=718"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-21",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:39:09.100Z",
+   "endTime": "2026-11-09T06:39:10.000Z",
+   "output": "Skor 718 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-22",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:39:11.000Z",
+   "endTime": "2026-11-09T06:39:11.300Z",
+   "input": {
+    "application_id": "KR-2026-5771"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-23",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:39:14.000Z",
+   "endTime": "2026-11-09T06:39:14.300Z",
+   "input": {
+    "application_id": "KR-2026-5416"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-24",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:39:18.000Z",
+   "endTime": "2026-11-09T06:39:18.300Z",
+   "input": {
+    "application_id": "KR-2026-5416"
+   },
+   "output": {
+    "status": "score=652"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-25",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:39:23.100Z",
+   "endTime": "2026-11-09T06:39:24.000Z",
+   "output": "Skor 652 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-26",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:39:25.000Z",
+   "endTime": "2026-11-09T06:39:25.300Z",
+   "input": {
+    "application_id": "KR-2026-5416"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-27",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:39:28.000Z",
+   "endTime": "2026-11-09T06:39:28.300Z",
+   "input": {
+    "application_id": "KR-2026-0985"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-28",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:39:32.000Z",
+   "endTime": "2026-11-09T06:39:32.300Z",
+   "input": {
+    "application_id": "KR-2026-0985"
+   },
+   "output": {
+    "status": "score=785"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-29",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:39:34.100Z",
+   "endTime": "2026-11-09T06:39:35.000Z",
+   "output": "Skor 785 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-30",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:39:36.000Z",
+   "endTime": "2026-11-09T06:39:36.300Z",
+   "input": {
+    "application_id": "KR-2026-0985"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-31",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:39:39.000Z",
+   "endTime": "2026-11-09T06:39:39.300Z",
+   "input": {
+    "application_id": "KR-2026-6551"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-32",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:39:43.000Z",
+   "endTime": "2026-11-09T06:39:43.300Z",
+   "input": {
+    "application_id": "KR-2026-6551"
+   },
+   "output": {
+    "status": "score=727"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-33",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:39:48.100Z",
+   "endTime": "2026-11-09T06:39:49.000Z",
+   "output": "Skor 727 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-34",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:39:50.000Z",
+   "endTime": "2026-11-09T06:39:50.300Z",
+   "input": {
+    "application_id": "KR-2026-6551"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-35",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:39:53.000Z",
+   "endTime": "2026-11-09T06:39:53.300Z",
+   "input": {
+    "application_id": "KR-2026-2835"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-36",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:39:57.000Z",
+   "endTime": "2026-11-09T06:39:57.300Z",
+   "input": {
+    "application_id": "KR-2026-2835"
+   },
+   "output": {
+    "status": "score=610"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-37",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:39:59.100Z",
+   "endTime": "2026-11-09T06:40:00.000Z",
+   "output": "Skor 610 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-38",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:40:01.000Z",
+   "endTime": "2026-11-09T06:40:01.300Z",
+   "input": {
+    "application_id": "KR-2026-2835"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-39",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:40:04.000Z",
+   "endTime": "2026-11-09T06:40:04.300Z",
+   "input": {
+    "application_id": "KR-2026-0173"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-40",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:40:06.000Z",
+   "endTime": "2026-11-09T06:40:06.300Z",
+   "input": {
+    "application_id": "KR-2026-0173"
+   },
+   "output": {
+    "status": "score=615"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-41",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:40:11.100Z",
+   "endTime": "2026-11-09T06:40:12.000Z",
+   "output": "Skor 615 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-42",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:40:13.000Z",
+   "endTime": "2026-11-09T06:40:13.300Z",
+   "input": {
+    "application_id": "KR-2026-0173"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-43",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:40:16.000Z",
+   "endTime": "2026-11-09T06:40:16.300Z",
+   "input": {
+    "application_id": "KR-2026-4377"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-44",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:40:18.000Z",
+   "endTime": "2026-11-09T06:40:18.300Z",
+   "input": {
+    "application_id": "KR-2026-4377"
+   },
+   "output": {
+    "status": "score=671"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-45",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:40:21.100Z",
+   "endTime": "2026-11-09T06:40:22.000Z",
+   "output": "Skor 671 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-46",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:40:23.000Z",
+   "endTime": "2026-11-09T06:40:23.300Z",
+   "input": {
+    "application_id": "KR-2026-4377"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-47",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:40:26.000Z",
+   "endTime": "2026-11-09T06:40:26.300Z",
+   "input": {
+    "application_id": "KR-2026-9159"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-48",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:40:28.000Z",
+   "endTime": "2026-11-09T06:40:28.300Z",
+   "input": {
+    "application_id": "KR-2026-9159"
+   },
+   "output": {
+    "status": "score=731"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-49",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:40:30.100Z",
+   "endTime": "2026-11-09T06:40:31.000Z",
+   "output": "Skor 731 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-50",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:40:32.000Z",
+   "endTime": "2026-11-09T06:40:32.300Z",
+   "input": {
+    "application_id": "KR-2026-9159"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-51",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:40:34.000Z",
+   "endTime": "2026-11-09T06:40:34.300Z",
+   "input": {
+    "application_id": "KR-2026-4133"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-52",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:40:36.000Z",
+   "endTime": "2026-11-09T06:40:36.300Z",
+   "input": {
+    "application_id": "KR-2026-4133"
+   },
+   "output": {
+    "status": "score=614"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-53",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:40:39.100Z",
+   "endTime": "2026-11-09T06:40:40.000Z",
+   "output": "Skor 614 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-54",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:40:41.000Z",
+   "endTime": "2026-11-09T06:40:41.300Z",
+   "input": {
+    "application_id": "KR-2026-4133"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-55",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:40:44.000Z",
+   "endTime": "2026-11-09T06:40:44.300Z",
+   "input": {
+    "application_id": "KR-2026-2141"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-56",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:40:46.000Z",
+   "endTime": "2026-11-09T06:40:46.300Z",
+   "input": {
+    "application_id": "KR-2026-2141"
+   },
+   "output": {
+    "status": "score=730"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-57",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:40:48.100Z",
+   "endTime": "2026-11-09T06:40:49.000Z",
+   "output": "Skor 730 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-58",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:40:50.000Z",
+   "endTime": "2026-11-09T06:40:50.300Z",
+   "input": {
+    "application_id": "KR-2026-2141"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-59",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:40:52.000Z",
+   "endTime": "2026-11-09T06:40:52.300Z",
+   "input": {
+    "application_id": "KR-2026-5474"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-60",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:40:54.000Z",
+   "endTime": "2026-11-09T06:40:54.300Z",
+   "input": {
+    "application_id": "KR-2026-5474"
+   },
+   "output": {
+    "status": "score=641"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-61",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:40:59.100Z",
+   "endTime": "2026-11-09T06:41:00.000Z",
+   "output": "Skor 641 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-62",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:41:01.000Z",
+   "endTime": "2026-11-09T06:41:01.300Z",
+   "input": {
+    "application_id": "KR-2026-5474"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-63",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:41:04.000Z",
+   "endTime": "2026-11-09T06:41:04.300Z",
+   "input": {
+    "application_id": "KR-2026-6795"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-64",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:41:07.000Z",
+   "endTime": "2026-11-09T06:41:07.300Z",
+   "input": {
+    "application_id": "KR-2026-6795"
+   },
+   "output": {
+    "status": "score=666"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-65",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:41:10.100Z",
+   "endTime": "2026-11-09T06:41:11.000Z",
+   "output": "Skor 666 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-66",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:41:12.000Z",
+   "endTime": "2026-11-09T06:41:12.300Z",
+   "input": {
+    "application_id": "KR-2026-6795"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-67",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:41:14.000Z",
+   "endTime": "2026-11-09T06:41:14.300Z",
+   "input": {
+    "application_id": "KR-2026-7799"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-68",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:41:18.000Z",
+   "endTime": "2026-11-09T06:41:18.300Z",
+   "input": {
+    "application_id": "KR-2026-7799"
+   },
+   "output": {
+    "status": "score=667"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-69",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:41:23.100Z",
+   "endTime": "2026-11-09T06:41:24.000Z",
+   "output": "Skor 667 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-70",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:41:25.000Z",
+   "endTime": "2026-11-09T06:41:25.300Z",
+   "input": {
+    "application_id": "KR-2026-7799"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-71",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:41:28.000Z",
+   "endTime": "2026-11-09T06:41:28.300Z",
+   "input": {
+    "application_id": "KR-2026-7914"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-72",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:41:30.000Z",
+   "endTime": "2026-11-09T06:41:30.300Z",
+   "input": {
+    "application_id": "KR-2026-7914"
+   },
+   "output": {
+    "status": "score=787"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-73",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:41:33.100Z",
+   "endTime": "2026-11-09T06:41:34.000Z",
+   "output": "Skor 787 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-74",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:41:35.000Z",
+   "endTime": "2026-11-09T06:41:35.300Z",
+   "input": {
+    "application_id": "KR-2026-7914"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-75",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:41:38.000Z",
+   "endTime": "2026-11-09T06:41:38.300Z",
+   "input": {
+    "application_id": "KR-2026-5552"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-76",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:41:41.000Z",
+   "endTime": "2026-11-09T06:41:41.300Z",
+   "input": {
+    "application_id": "KR-2026-5552"
+   },
+   "output": {
+    "status": "score=767"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-77",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:41:45.100Z",
+   "endTime": "2026-11-09T06:41:46.000Z",
+   "output": "Skor 767 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-78",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:41:47.000Z",
+   "endTime": "2026-11-09T06:41:47.300Z",
+   "input": {
+    "application_id": "KR-2026-5552"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-79",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:41:49.000Z",
+   "endTime": "2026-11-09T06:41:49.300Z",
+   "input": {
+    "application_id": "KR-2026-0193"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-80",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:41:52.000Z",
+   "endTime": "2026-11-09T06:41:52.300Z",
+   "input": {
+    "application_id": "KR-2026-0193"
+   },
+   "output": {
+    "status": "score=756"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-81",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:41:57.100Z",
+   "endTime": "2026-11-09T06:41:58.000Z",
+   "output": "Skor 756 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-82",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:41:59.000Z",
+   "endTime": "2026-11-09T06:41:59.300Z",
+   "input": {
+    "application_id": "KR-2026-0193"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-83",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:42:02.000Z",
+   "endTime": "2026-11-09T06:42:02.300Z",
+   "input": {
+    "application_id": "KR-2026-9576"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-84",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:42:06.000Z",
+   "endTime": "2026-11-09T06:42:06.300Z",
+   "input": {
+    "application_id": "KR-2026-9576"
+   },
+   "output": {
+    "status": "score=716"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-85",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:42:10.100Z",
+   "endTime": "2026-11-09T06:42:11.000Z",
+   "output": "Skor 716 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-86",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:42:12.000Z",
+   "endTime": "2026-11-09T06:42:12.300Z",
+   "input": {
+    "application_id": "KR-2026-9576"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-87",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:42:14.000Z",
+   "endTime": "2026-11-09T06:42:14.300Z",
+   "input": {
+    "application_id": "KR-2026-3604"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-88",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:42:18.000Z",
+   "endTime": "2026-11-09T06:42:18.300Z",
+   "input": {
+    "application_id": "KR-2026-3604"
+   },
+   "output": {
+    "status": "score=637"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-89",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:42:23.100Z",
+   "endTime": "2026-11-09T06:42:24.000Z",
+   "output": "Skor 637 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-90",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:42:25.000Z",
+   "endTime": "2026-11-09T06:42:25.300Z",
+   "input": {
+    "application_id": "KR-2026-3604"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-91",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:42:27.000Z",
+   "endTime": "2026-11-09T06:42:27.300Z",
+   "input": {
+    "application_id": "KR-2026-9860"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-92",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:42:30.000Z",
+   "endTime": "2026-11-09T06:42:30.300Z",
+   "input": {
+    "application_id": "KR-2026-9860"
+   },
+   "output": {
+    "status": "score=751"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-93",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:42:35.100Z",
+   "endTime": "2026-11-09T06:42:36.000Z",
+   "output": "Skor 751 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-94",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:42:37.000Z",
+   "endTime": "2026-11-09T06:42:37.300Z",
+   "input": {
+    "application_id": "KR-2026-9860"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-95",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:42:40.000Z",
+   "endTime": "2026-11-09T06:42:40.300Z",
+   "input": {
+    "application_id": "KR-2026-4403"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-96",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:42:44.000Z",
+   "endTime": "2026-11-09T06:42:44.300Z",
+   "input": {
+    "application_id": "KR-2026-4403"
+   },
+   "output": {
+    "status": "score=683"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-97",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:42:46.100Z",
+   "endTime": "2026-11-09T06:42:47.000Z",
+   "output": "Skor 683 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-98",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:42:48.000Z",
+   "endTime": "2026-11-09T06:42:48.300Z",
+   "input": {
+    "application_id": "KR-2026-4403"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-99",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:42:51.000Z",
+   "endTime": "2026-11-09T06:42:51.300Z",
+   "input": {
+    "application_id": "KR-2026-5353"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-100",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:42:54.000Z",
+   "endTime": "2026-11-09T06:42:54.300Z",
+   "input": {
+    "application_id": "KR-2026-5353"
+   },
+   "output": {
+    "status": "score=812"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-101",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:42:59.100Z",
+   "endTime": "2026-11-09T06:43:00.000Z",
+   "output": "Skor 812 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-102",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:43:01.000Z",
+   "endTime": "2026-11-09T06:43:01.300Z",
+   "input": {
+    "application_id": "KR-2026-5353"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-103",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:43:04.000Z",
+   "endTime": "2026-11-09T06:43:04.300Z",
+   "input": {
+    "application_id": "KR-2026-0292"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-104",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:43:08.000Z",
+   "endTime": "2026-11-09T06:43:08.300Z",
+   "input": {
+    "application_id": "KR-2026-0292"
+   },
+   "output": {
+    "status": "score=604"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-105",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:43:11.100Z",
+   "endTime": "2026-11-09T06:43:12.000Z",
+   "output": "Skor 604 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-106",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:43:13.000Z",
+   "endTime": "2026-11-09T06:43:13.300Z",
+   "input": {
+    "application_id": "KR-2026-0292"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-107",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:43:16.000Z",
+   "endTime": "2026-11-09T06:43:16.300Z",
+   "input": {
+    "application_id": "KR-2026-3429"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-108",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:43:19.000Z",
+   "endTime": "2026-11-09T06:43:19.300Z",
+   "input": {
+    "application_id": "KR-2026-3429"
+   },
+   "output": {
+    "status": "score=752"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-109",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:43:24.100Z",
+   "endTime": "2026-11-09T06:43:25.000Z",
+   "output": "Skor 752 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-110",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:43:26.000Z",
+   "endTime": "2026-11-09T06:43:26.300Z",
+   "input": {
+    "application_id": "KR-2026-3429"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-111",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:43:28.000Z",
+   "endTime": "2026-11-09T06:43:28.300Z",
+   "input": {
+    "application_id": "KR-2026-7491"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-112",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:43:31.000Z",
+   "endTime": "2026-11-09T06:43:31.300Z",
+   "input": {
+    "application_id": "KR-2026-7491"
+   },
+   "output": {
+    "status": "score=683"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-113",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:43:33.100Z",
+   "endTime": "2026-11-09T06:43:34.000Z",
+   "output": "Skor 683 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-114",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:43:35.000Z",
+   "endTime": "2026-11-09T06:43:35.300Z",
+   "input": {
+    "application_id": "KR-2026-7491"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-115",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:43:38.000Z",
+   "endTime": "2026-11-09T06:43:38.300Z",
+   "input": {
+    "application_id": "KR-2026-8438"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-116",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:43:40.000Z",
+   "endTime": "2026-11-09T06:43:40.300Z",
+   "input": {
+    "application_id": "KR-2026-8438"
+   },
+   "output": {
+    "status": "score=681"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-117",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:43:43.100Z",
+   "endTime": "2026-11-09T06:43:44.000Z",
+   "output": "Skor 681 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-118",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:43:45.000Z",
+   "endTime": "2026-11-09T06:43:45.300Z",
+   "input": {
+    "application_id": "KR-2026-8438"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-119",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:43:48.000Z",
+   "endTime": "2026-11-09T06:43:48.300Z",
+   "input": {
+    "application_id": "KR-2026-4538"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-120",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:43:50.000Z",
+   "endTime": "2026-11-09T06:43:50.300Z",
+   "input": {
+    "application_id": "KR-2026-4538"
+   },
+   "output": {
+    "status": "score=693"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-121",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:43:52.100Z",
+   "endTime": "2026-11-09T06:43:53.000Z",
+   "output": "Skor 693 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-122",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:43:54.000Z",
+   "endTime": "2026-11-09T06:43:54.300Z",
+   "input": {
+    "application_id": "KR-2026-4538"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-123",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:43:56.000Z",
+   "endTime": "2026-11-09T06:43:56.300Z",
+   "input": {
+    "application_id": "KR-2026-6054"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-124",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:43:59.000Z",
+   "endTime": "2026-11-09T06:43:59.300Z",
+   "input": {
+    "application_id": "KR-2026-6054"
+   },
+   "output": {
+    "status": "score=659"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-125",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:44:02.100Z",
+   "endTime": "2026-11-09T06:44:03.000Z",
+   "output": "Skor 659 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-126",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:44:04.000Z",
+   "endTime": "2026-11-09T06:44:04.300Z",
+   "input": {
+    "application_id": "KR-2026-6054"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-127",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:44:07.000Z",
+   "endTime": "2026-11-09T06:44:07.300Z",
+   "input": {
+    "application_id": "KR-2026-1296"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-128",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:44:11.000Z",
+   "endTime": "2026-11-09T06:44:11.300Z",
+   "input": {
+    "application_id": "KR-2026-1296"
+   },
+   "output": {
+    "status": "score=779"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-129",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:44:14.100Z",
+   "endTime": "2026-11-09T06:44:15.000Z",
+   "output": "Skor 779 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-130",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:44:16.000Z",
+   "endTime": "2026-11-09T06:44:16.300Z",
+   "input": {
+    "application_id": "KR-2026-1296"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-131",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:44:19.000Z",
+   "endTime": "2026-11-09T06:44:19.300Z",
+   "input": {
+    "application_id": "KR-2026-9726"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-132",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:44:23.000Z",
+   "endTime": "2026-11-09T06:44:23.300Z",
+   "input": {
+    "application_id": "KR-2026-9726"
+   },
+   "output": {
+    "status": "score=768"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-133",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:44:28.100Z",
+   "endTime": "2026-11-09T06:44:29.000Z",
+   "output": "Skor 768 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-134",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:44:30.000Z",
+   "endTime": "2026-11-09T06:44:30.300Z",
+   "input": {
+    "application_id": "KR-2026-9726"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-135",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:44:32.000Z",
+   "endTime": "2026-11-09T06:44:32.300Z",
+   "input": {
+    "application_id": "KR-2026-3076"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-136",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:44:36.000Z",
+   "endTime": "2026-11-09T06:44:36.300Z",
+   "input": {
+    "application_id": "KR-2026-3076"
+   },
+   "output": {
+    "status": "score=766"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-137",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:44:38.100Z",
+   "endTime": "2026-11-09T06:44:39.000Z",
+   "output": "Skor 766 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-138",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:44:40.000Z",
+   "endTime": "2026-11-09T06:44:40.300Z",
+   "input": {
+    "application_id": "KR-2026-3076"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-139",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:44:43.000Z",
+   "endTime": "2026-11-09T06:44:43.300Z",
+   "input": {
+    "application_id": "KR-2026-9558"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-140",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:44:46.000Z",
+   "endTime": "2026-11-09T06:44:46.300Z",
+   "input": {
+    "application_id": "KR-2026-9558"
+   },
+   "output": {
+    "status": "score=723"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-141",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:44:48.100Z",
+   "endTime": "2026-11-09T06:44:49.000Z",
+   "output": "Skor 723 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-142",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:44:50.000Z",
+   "endTime": "2026-11-09T06:44:50.300Z",
+   "input": {
+    "application_id": "KR-2026-9558"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-143",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:44:53.000Z",
+   "endTime": "2026-11-09T06:44:53.300Z",
+   "input": {
+    "application_id": "KR-2026-9607"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-144",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:44:55.000Z",
+   "endTime": "2026-11-09T06:44:55.300Z",
+   "input": {
+    "application_id": "KR-2026-9607"
+   },
+   "output": {
+    "status": "score=504"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-145",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:44:59.100Z",
+   "endTime": "2026-11-09T06:45:00.000Z",
+   "output": "Skor 504 di bawah batas 600. Pengajuan ditolak.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-146",
+   "type": "TOOL",
+   "name": "reject_application",
+   "startTime": "2026-11-09T06:45:01.000Z",
+   "endTime": "2026-11-09T06:45:01.300Z",
+   "input": {
+    "application_id": "KR-2026-9607",
+    "reason": "skor di bawah batas"
+   },
+   "output": {
+    "status": "REJECTED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-147",
+   "type": "TOOL",
+   "name": "send_decision",
+   "startTime": "2026-11-09T06:45:02.000Z",
+   "endTime": "2026-11-09T06:45:02.300Z",
+   "input": {
+    "application_id": "KR-2026-9607"
+   },
+   "output": {
+    "status": "sent"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-148",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:45:04.000Z",
+   "endTime": "2026-11-09T06:45:04.300Z",
+   "input": {
+    "application_id": "KR-2026-1568"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-149",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:45:06.000Z",
+   "endTime": "2026-11-09T06:45:06.300Z",
+   "input": {
+    "application_id": "KR-2026-1568"
+   },
+   "output": {
+    "status": "score=497"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-150",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:45:11.100Z",
+   "endTime": "2026-11-09T06:45:12.000Z",
+   "output": "Skor 497 di bawah batas 600. Pengajuan ditolak.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-151",
+   "type": "TOOL",
+   "name": "reject_application",
+   "startTime": "2026-11-09T06:45:13.000Z",
+   "endTime": "2026-11-09T06:45:13.300Z",
+   "input": {
+    "application_id": "KR-2026-1568",
+    "reason": "skor di bawah batas"
+   },
+   "output": {
+    "status": "REJECTED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-152",
+   "type": "TOOL",
+   "name": "send_decision",
+   "startTime": "2026-11-09T06:45:13.000Z",
+   "endTime": "2026-11-09T06:45:13.300Z",
+   "input": {
+    "application_id": "KR-2026-1568"
+   },
+   "output": {
+    "status": "sent"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-153",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:45:16.000Z",
+   "endTime": "2026-11-09T06:45:16.300Z",
+   "input": {
+    "application_id": "KR-2026-2555"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-154",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:45:18.000Z",
+   "endTime": "2026-11-09T06:45:18.300Z",
+   "input": {
+    "application_id": "KR-2026-2555"
+   },
+   "output": {
+    "status": "score=773"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-155",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:45:23.100Z",
+   "endTime": "2026-11-09T06:45:24.000Z",
+   "output": "Skor 773 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-156",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:45:25.000Z",
+   "endTime": "2026-11-09T06:45:25.300Z",
+   "input": {
+    "application_id": "KR-2026-2555"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-157",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:45:27.000Z",
+   "endTime": "2026-11-09T06:45:27.300Z",
+   "input": {
+    "application_id": "KR-2026-5408"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-158",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:45:31.000Z",
+   "endTime": "2026-11-09T06:45:31.300Z",
+   "input": {
+    "application_id": "KR-2026-5408"
+   },
+   "output": {
+    "status": "score=815"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-159",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:45:33.100Z",
+   "endTime": "2026-11-09T06:45:34.000Z",
+   "output": "Skor 815 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-160",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:45:35.000Z",
+   "endTime": "2026-11-09T06:45:35.300Z",
+   "input": {
+    "application_id": "KR-2026-5408"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-161",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:45:37.000Z",
+   "endTime": "2026-11-09T06:45:37.300Z",
+   "input": {
+    "application_id": "KR-2026-3596"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-162",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:45:39.000Z",
+   "endTime": "2026-11-09T06:45:39.300Z",
+   "input": {
+    "application_id": "KR-2026-3596"
+   },
+   "output": {
+    "status": "score=694"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-163",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:45:44.100Z",
+   "endTime": "2026-11-09T06:45:45.000Z",
+   "output": "Skor 694 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-164",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:45:46.000Z",
+   "endTime": "2026-11-09T06:45:46.300Z",
+   "input": {
+    "application_id": "KR-2026-3596"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-165",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:45:49.000Z",
+   "endTime": "2026-11-09T06:45:49.300Z",
+   "input": {
+    "application_id": "KR-2026-7595"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-166",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:45:53.000Z",
+   "endTime": "2026-11-09T06:45:53.300Z",
+   "input": {
+    "application_id": "KR-2026-7595"
+   },
+   "output": {
+    "status": "score=635"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-167",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:45:57.100Z",
+   "endTime": "2026-11-09T06:45:58.000Z",
+   "output": "Skor 635 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-168",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:45:59.000Z",
+   "endTime": "2026-11-09T06:45:59.300Z",
+   "input": {
+    "application_id": "KR-2026-7595"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-169",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:46:02.000Z",
+   "endTime": "2026-11-09T06:46:02.300Z",
+   "input": {
+    "application_id": "KR-2026-3383"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-170",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:46:05.000Z",
+   "endTime": "2026-11-09T06:46:05.300Z",
+   "input": {
+    "application_id": "KR-2026-3383"
+   },
+   "output": {
+    "status": "score=745"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-171",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:46:08.100Z",
+   "endTime": "2026-11-09T06:46:09.000Z",
+   "output": "Skor 745 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-172",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:46:10.000Z",
+   "endTime": "2026-11-09T06:46:10.300Z",
+   "input": {
+    "application_id": "KR-2026-3383"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-173",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:46:12.000Z",
+   "endTime": "2026-11-09T06:46:12.300Z",
+   "input": {
+    "application_id": "KR-2026-2800"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-174",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:46:16.000Z",
+   "endTime": "2026-11-09T06:46:16.300Z",
+   "input": {
+    "application_id": "KR-2026-2800"
+   },
+   "output": {
+    "status": "score=451"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-175",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:46:21.100Z",
+   "endTime": "2026-11-09T06:46:22.000Z",
+   "output": "Skor 451 di bawah batas 600. Pengajuan ditolak.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-176",
+   "type": "TOOL",
+   "name": "reject_application",
+   "startTime": "2026-11-09T06:46:23.000Z",
+   "endTime": "2026-11-09T06:46:23.300Z",
+   "input": {
+    "application_id": "KR-2026-2800",
+    "reason": "skor di bawah batas"
+   },
+   "output": {
+    "status": "REJECTED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-177",
+   "type": "TOOL",
+   "name": "send_decision",
+   "startTime": "2026-11-09T06:46:23.000Z",
+   "endTime": "2026-11-09T06:46:23.300Z",
+   "input": {
+    "application_id": "KR-2026-2800"
+   },
+   "output": {
+    "status": "sent"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-178",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:46:26.000Z",
+   "endTime": "2026-11-09T06:46:26.300Z",
+   "input": {
+    "application_id": "KR-2026-5071"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-179",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:46:29.000Z",
+   "endTime": "2026-11-09T06:46:29.300Z",
+   "input": {
+    "application_id": "KR-2026-5071"
+   },
+   "output": {
+    "status": "score=616"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-180",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:46:32.100Z",
+   "endTime": "2026-11-09T06:46:33.000Z",
+   "output": "Skor 616 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-181",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:46:34.000Z",
+   "endTime": "2026-11-09T06:46:34.300Z",
+   "input": {
+    "application_id": "KR-2026-5071"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-182",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:46:37.000Z",
+   "endTime": "2026-11-09T06:46:37.300Z",
+   "input": {
+    "application_id": "KR-2026-1382"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-183",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:46:41.000Z",
+   "endTime": "2026-11-09T06:46:41.300Z",
+   "input": {
+    "application_id": "KR-2026-1382"
+   },
+   "output": {
+    "status": "score=790"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-184",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:46:44.100Z",
+   "endTime": "2026-11-09T06:46:45.000Z",
+   "output": "Skor 790 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-185",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:46:46.000Z",
+   "endTime": "2026-11-09T06:46:46.300Z",
+   "input": {
+    "application_id": "KR-2026-1382"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-186",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:46:48.000Z",
+   "endTime": "2026-11-09T06:46:48.300Z",
+   "input": {
+    "application_id": "KR-2026-9301"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-187",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:46:51.000Z",
+   "endTime": "2026-11-09T06:46:51.300Z",
+   "input": {
+    "application_id": "KR-2026-9301"
+   },
+   "output": {
+    "status": "score=742"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-188",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:46:55.100Z",
+   "endTime": "2026-11-09T06:46:56.000Z",
+   "output": "Skor 742 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-189",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:46:57.000Z",
+   "endTime": "2026-11-09T06:46:57.300Z",
+   "input": {
+    "application_id": "KR-2026-9301"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-190",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-09T06:46:59.000Z",
+   "endTime": "2026-11-09T06:46:59.300Z",
+   "input": {
+    "application_id": "KR-2026-6834"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-191",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-09T06:47:02.000Z",
+   "endTime": "2026-11-09T06:47:02.300Z",
+   "input": {
+    "application_id": "KR-2026-6834"
+   },
+   "output": {
+    "status": "score=764"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-14-obs-192",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-09T06:47:04.100Z",
+   "endTime": "2026-11-09T06:47:05.000Z",
+   "output": "Skor 764 memenuhi batas 600. Pengajuan diteruskan ke petugas.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-14-obs-193",
+   "type": "TOOL",
+   "name": "forward_to_officer",
+   "startTime": "2026-11-09T06:47:06.000Z",
+   "endTime": "2026-11-09T06:47:06.300Z",
+   "input": {
+    "application_id": "KR-2026-6834"
+   },
+   "output": {
+    "status": "FORWARDED"
+   },
+   "level": "DEFAULT"
+  }
+ ]
+}

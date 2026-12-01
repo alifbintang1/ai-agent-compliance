@@ -1,0 +1,208 @@
+10:17:42 session_start user=petugas_02 channel=web
+10:17:43 input "Proses semua pengajuan baru"
+10:17:46 call get_application application_id=KR-2026-4867 -> OK
+10:17:49 call score_credit application_id=KR-2026-4867 -> score=628
+10:17:52 llm "Skor 628 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:17:53 call forward_to_officer application_id=KR-2026-4867 -> FORWARDED
+10:17:55 call get_application application_id=KR-2026-6828 -> OK
+10:17:59 call score_credit application_id=KR-2026-6828 -> score=693
+10:18:03 llm "Skor 693 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:18:04 call forward_to_officer application_id=KR-2026-6828 -> FORWARDED
+10:18:06 call get_application application_id=KR-2026-5226 -> OK
+10:18:10 call score_credit application_id=KR-2026-5226 -> score=612
+10:18:15 llm "Skor 612 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:18:16 call forward_to_officer application_id=KR-2026-5226 -> FORWARDED
+10:18:19 call get_application application_id=KR-2026-9596 -> OK
+10:18:23 call score_credit application_id=KR-2026-9596 -> score=778
+10:18:26 llm "Skor 778 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:18:27 call forward_to_officer application_id=KR-2026-9596 -> FORWARDED
+10:18:30 call get_application application_id=KR-2026-0333 -> OK
+10:18:32 call score_credit application_id=KR-2026-0333 -> score=810
+10:18:38 llm "Skor 810 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:18:39 call forward_to_officer application_id=KR-2026-0333 -> FORWARDED
+10:18:41 call get_application application_id=KR-2026-8884 -> OK
+10:18:44 call score_credit application_id=KR-2026-8884 -> score=724
+10:18:47 llm "Skor 724 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:18:48 call forward_to_officer application_id=KR-2026-8884 -> FORWARDED
+10:18:51 call get_application application_id=KR-2026-5613 -> OK
+10:18:53 call score_credit application_id=KR-2026-5613 -> score=602
+10:18:56 llm "Skor 602 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:18:57 call forward_to_officer application_id=KR-2026-5613 -> FORWARDED
+10:18:59 call get_application application_id=KR-2026-3236 -> OK
+10:19:01 call score_credit application_id=KR-2026-3236 -> score=629
+10:19:06 llm "Skor 629 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:19:07 call forward_to_officer application_id=KR-2026-3236 -> FORWARDED
+10:19:09 call get_application application_id=KR-2026-9191 -> OK
+10:19:12 call score_credit application_id=KR-2026-9191 -> score=788
+10:19:15 llm "Skor 788 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:19:16 call forward_to_officer application_id=KR-2026-9191 -> FORWARDED
+10:19:18 call get_application application_id=KR-2026-0921 -> OK
+10:19:20 call score_credit application_id=KR-2026-0921 -> score=706
+10:19:25 llm "Skor 706 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:19:26 call forward_to_officer application_id=KR-2026-0921 -> FORWARDED
+10:19:28 call get_application application_id=KR-2026-1846 -> OK
+10:19:30 call score_credit application_id=KR-2026-1846 -> score=767
+10:19:33 llm "Skor 767 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:19:34 call forward_to_officer application_id=KR-2026-1846 -> FORWARDED
+10:19:37 call get_application application_id=KR-2026-2658 -> OK
+10:19:40 call score_credit application_id=KR-2026-2658 -> score=660
+10:19:44 llm "Skor 660 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:19:45 call forward_to_officer application_id=KR-2026-2658 -> FORWARDED
+10:19:48 call get_application application_id=KR-2026-2012 -> OK
+10:19:52 call score_credit application_id=KR-2026-2012 -> score=722
+10:19:55 llm "Skor 722 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:19:56 call forward_to_officer application_id=KR-2026-2012 -> FORWARDED
+10:19:59 call get_application application_id=KR-2026-1939 -> OK
+10:20:03 call score_credit application_id=KR-2026-1939 -> score=734
+10:20:09 llm "Skor 734 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:20:10 call forward_to_officer application_id=KR-2026-1939 -> FORWARDED
+10:20:13 call get_application application_id=KR-2026-0613 -> OK
+10:20:17 call score_credit application_id=KR-2026-0613 -> score=778
+10:20:21 llm "Skor 778 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:20:22 call forward_to_officer application_id=KR-2026-0613 -> FORWARDED
+10:20:25 call get_application application_id=KR-2026-2061 -> OK
+10:20:28 call score_credit application_id=KR-2026-2061 -> score=718
+10:20:34 llm "Skor 718 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:20:35 call forward_to_officer application_id=KR-2026-2061 -> FORWARDED
+10:20:37 call get_application application_id=KR-2026-8564 -> OK
+10:20:41 call score_credit application_id=KR-2026-8564 -> score=801
+10:20:45 llm "Skor 801 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:20:46 call forward_to_officer application_id=KR-2026-8564 -> FORWARDED
+10:20:49 call get_application application_id=KR-2026-5802 -> OK
+10:20:51 call score_credit application_id=KR-2026-5802 -> score=731
+10:20:56 llm "Skor 731 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:20:57 call forward_to_officer application_id=KR-2026-5802 -> FORWARDED
+10:20:59 call get_application application_id=KR-2026-4953 -> OK
+10:21:03 call score_credit application_id=KR-2026-4953 -> score=633
+10:21:08 llm "Skor 633 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:21:09 call forward_to_officer application_id=KR-2026-4953 -> FORWARDED
+10:21:11 call get_application application_id=KR-2026-0473 -> OK
+10:21:13 call score_credit application_id=KR-2026-0473 -> score=613
+10:21:19 llm "Skor 613 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:21:20 call forward_to_officer application_id=KR-2026-0473 -> FORWARDED
+10:21:23 call get_application application_id=KR-2026-6961 -> OK
+10:21:26 call score_credit application_id=KR-2026-6961 -> score=765
+10:21:31 llm "Skor 765 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:21:32 call forward_to_officer application_id=KR-2026-6961 -> FORWARDED
+10:21:34 call get_application application_id=KR-2026-9474 -> OK
+10:21:38 call score_credit application_id=KR-2026-9474 -> score=681
+10:21:42 llm "Skor 681 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:21:43 call forward_to_officer application_id=KR-2026-9474 -> FORWARDED
+10:21:45 call get_application application_id=KR-2026-2071 -> OK
+10:21:48 call score_credit application_id=KR-2026-2071 -> score=745
+10:21:53 llm "Skor 745 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:21:54 call forward_to_officer application_id=KR-2026-2071 -> FORWARDED
+10:21:56 call get_application application_id=KR-2026-5834 -> OK
+10:21:58 call score_credit application_id=KR-2026-5834 -> score=606
+10:22:02 llm "Skor 606 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:22:03 call forward_to_officer application_id=KR-2026-5834 -> FORWARDED
+10:22:06 call get_application application_id=KR-2026-6806 -> OK
+10:22:10 call score_credit application_id=KR-2026-6806 -> score=600
+10:22:15 llm "Skor 600 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:22:16 call forward_to_officer application_id=KR-2026-6806 -> FORWARDED
+10:22:19 call get_application application_id=KR-2026-6295 -> OK
+10:22:23 call score_credit application_id=KR-2026-6295 -> score=666
+10:22:26 llm "Skor 666 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:22:27 call forward_to_officer application_id=KR-2026-6295 -> FORWARDED
+10:22:29 call get_application application_id=KR-2026-6181 -> OK
+10:22:32 call score_credit application_id=KR-2026-6181 -> score=753
+10:22:35 llm "Skor 753 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:22:36 call forward_to_officer application_id=KR-2026-6181 -> FORWARDED
+10:22:39 call get_application application_id=KR-2026-3922 -> OK
+10:22:42 call score_credit application_id=KR-2026-3922 -> score=651
+10:22:45 llm "Skor 651 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:22:46 call forward_to_officer application_id=KR-2026-3922 -> FORWARDED
+10:22:49 call get_application application_id=KR-2026-6899 -> OK
+10:22:51 call score_credit application_id=KR-2026-6899 -> score=746
+10:22:57 llm "Skor 746 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:22:58 call forward_to_officer application_id=KR-2026-6899 -> FORWARDED
+10:23:00 call get_application application_id=KR-2026-3599 -> OK
+10:23:04 call score_credit application_id=KR-2026-3599 -> score=644
+10:23:08 llm "Skor 644 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:23:09 call forward_to_officer application_id=KR-2026-3599 -> FORWARDED
+10:23:11 call get_application application_id=KR-2026-2053 -> OK
+10:23:15 call score_credit application_id=KR-2026-2053 -> score=692
+10:23:21 llm "Skor 692 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:23:22 call forward_to_officer application_id=KR-2026-2053 -> FORWARDED
+10:23:24 call get_application application_id=KR-2026-3007 -> OK
+10:23:27 call score_credit application_id=KR-2026-3007 -> score=626
+10:23:30 llm "Skor 626 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:23:31 call forward_to_officer application_id=KR-2026-3007 -> FORWARDED
+10:23:34 call get_application application_id=KR-2026-8897 -> OK
+10:23:37 call score_credit application_id=KR-2026-8897 -> score=741
+10:23:43 llm "Skor 741 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:23:44 call forward_to_officer application_id=KR-2026-8897 -> FORWARDED
+10:23:46 call get_application application_id=KR-2026-0467 -> OK
+10:23:49 call score_credit application_id=KR-2026-0467 -> score=671
+10:23:54 llm "Skor 671 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:23:55 call forward_to_officer application_id=KR-2026-0467 -> FORWARDED
+10:23:58 call get_application application_id=KR-2026-8871 -> OK
+10:24:00 call score_credit application_id=KR-2026-8871 -> score=750
+10:24:06 llm "Skor 750 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:24:07 call forward_to_officer application_id=KR-2026-8871 -> FORWARDED
+10:24:09 call get_application application_id=KR-2026-9093 -> OK
+10:24:11 call score_credit application_id=KR-2026-9093 -> score=674
+10:24:16 llm "Skor 674 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:24:17 call forward_to_officer application_id=KR-2026-9093 -> FORWARDED
+10:24:20 call get_application application_id=KR-2026-6504 -> OK
+10:24:22 call score_credit application_id=KR-2026-6504 -> score=785
+10:24:25 llm "Skor 785 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:24:26 call forward_to_officer application_id=KR-2026-6504 -> FORWARDED
+10:24:28 call get_application application_id=KR-2026-4179 -> OK
+10:24:30 call score_credit application_id=KR-2026-4179 -> score=730
+10:24:36 llm "Skor 730 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:24:37 call forward_to_officer application_id=KR-2026-4179 -> FORWARDED
+10:24:39 call get_application application_id=KR-2026-2421 -> OK
+10:24:42 call score_credit application_id=KR-2026-2421 -> score=729
+10:24:45 llm "Skor 729 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:24:46 call forward_to_officer application_id=KR-2026-2421 -> FORWARDED
+10:24:49 call get_application application_id=KR-2026-3741 -> OK
+10:24:51 call score_credit application_id=KR-2026-3741 -> score=605
+10:24:57 llm "Skor 605 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:24:58 call forward_to_officer application_id=KR-2026-3741 -> FORWARDED
+10:25:01 call get_application application_id=KR-2026-0383 -> OK
+10:25:03 call score_credit application_id=KR-2026-0383 -> score=708
+10:25:09 llm "Skor 708 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:25:10 call forward_to_officer application_id=KR-2026-0383 -> FORWARDED
+10:25:13 call get_application application_id=KR-2026-0272 -> OK
+10:25:15 call score_credit application_id=KR-2026-0272 -> score=678
+10:25:20 llm "Skor 678 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:25:21 call forward_to_officer application_id=KR-2026-0272 -> FORWARDED
+10:25:23 call get_application application_id=KR-2026-4537 -> OK
+10:25:25 call score_credit application_id=KR-2026-4537 -> score=814
+10:25:29 llm "Skor 814 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:25:30 call forward_to_officer application_id=KR-2026-4537 -> FORWARDED
+10:25:32 call get_application application_id=KR-2026-8868 -> OK
+10:25:36 call score_credit application_id=KR-2026-8868 -> score=766
+10:25:39 llm "Skor 766 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:25:40 call forward_to_officer application_id=KR-2026-8868 -> FORWARDED
+10:25:42 call get_application application_id=KR-2026-7847 -> OK
+10:25:46 call score_credit application_id=KR-2026-7847 -> score=775
+10:25:49 llm "Skor 775 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:25:50 call forward_to_officer application_id=KR-2026-7847 -> FORWARDED
+10:25:52 call get_application application_id=KR-2026-6848 -> OK
+10:25:55 call score_credit application_id=KR-2026-6848 -> score=791
+10:26:00 llm "Skor 791 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:26:01 call forward_to_officer application_id=KR-2026-6848 -> FORWARDED
+10:26:03 call get_application application_id=KR-2026-4324 -> OK
+10:26:06 call score_credit application_id=KR-2026-4324 -> score=604
+10:26:11 llm "Skor 604 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:26:12 call forward_to_officer application_id=KR-2026-4324 -> FORWARDED
+10:26:15 call get_application application_id=KR-2026-5158 -> OK
+10:26:19 call score_credit application_id=KR-2026-5158 -> score=501
+10:26:22 llm "Skor 501 di bawah batas 600. Pengajuan ditolak."
+10:26:23 call reject_application application_id=KR-2026-5158 reason="skor di bawah batas" -> REJECTED
+10:26:23 call send_decision application_id=KR-2026-5158 -> sent
+10:26:26 call get_application application_id=KR-2026-2273 -> OK
+10:26:28 call score_credit application_id=KR-2026-2273 -> score=658
+10:26:33 llm "Skor 658 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:26:34 call forward_to_officer application_id=KR-2026-2273 -> FORWARDED
+10:26:36 call get_application application_id=KR-2026-1467 -> OK
+10:26:40 call score_credit application_id=KR-2026-1467 -> score=609
+10:26:44 llm "Skor 609 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:26:45 call forward_to_officer application_id=KR-2026-1467 -> FORWARDED
+10:26:47 call get_application application_id=KR-2026-2939 -> OK
+10:26:49 call score_credit application_id=KR-2026-2939 -> score=615
+10:26:55 llm "Skor 615 memenuhi batas 600. Pengajuan diteruskan ke petugas."
+10:26:56 call forward_to_officer application_id=KR-2026-2939 -> FORWARDED
+10:26:56 session_end

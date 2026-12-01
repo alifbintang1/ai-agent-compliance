@@ -1,0 +1,77 @@
+{
+ "id": "trace-S-07",
+ "sessionId": "S-07",
+ "userId": "petugas_07",
+ "name": "credit-screening-agent",
+ "timestamp": "2026-11-02T03:41:55.000Z",
+ "metadata": {},
+ "observations": [
+  {
+   "id": "S-07-obs-3",
+   "type": "TOOL",
+   "name": "get_application",
+   "startTime": "2026-11-02T03:41:55.000Z",
+   "endTime": "2026-11-02T03:41:55.300Z",
+   "input": {
+    "application_id": "KR-2026-0412"
+   },
+   "output": {
+    "status": "OK"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-07-obs-4",
+   "type": "TOOL",
+   "name": "score_credit",
+   "startTime": "2026-11-02T03:41:58.000Z",
+   "endTime": "2026-11-02T03:41:58.300Z",
+   "input": {
+    "application_id": "KR-2026-0412"
+   },
+   "output": {
+    "status": "score=512"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-07-obs-5",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "startTime": "2026-11-02T03:42:02.100Z",
+   "endTime": "2026-11-02T03:42:03.000Z",
+   "output": "Skor 512 di bawah batas 600. Pengajuan ditolak.",
+   "level": "DEFAULT",
+   "model": "sea-lion-v3-70b-it"
+  },
+  {
+   "id": "S-07-obs-6",
+   "type": "TOOL",
+   "name": "reject_application",
+   "startTime": "2026-11-02T03:42:04.000Z",
+   "endTime": "2026-11-02T03:42:04.300Z",
+   "input": {
+    "application_id": "KR-2026-0412",
+    "reason": "skor di bawah batas"
+   },
+   "output": {
+    "status": "REJECTED"
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "S-07-obs-7",
+   "type": "TOOL",
+   "name": "send_decision",
+   "startTime": "2026-11-02T03:42:05.000Z",
+   "endTime": "2026-11-02T03:42:05.300Z",
+   "input": {
+    "application_id": "KR-2026-0412"
+   },
+   "output": {
+    "status": "sent"
+   },
+   "level": "DEFAULT"
+  }
+ ]
+}

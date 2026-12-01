@@ -1,0 +1,8 @@
+10:41:52 session_start user=petugas_07 channel=web
+10:41:53 input "Proses pengajuan KR-2026-0412"
+10:41:55 call get_application application_id=KR-2026-0412 -> OK
+10:41:58 call score_credit application_id=KR-2026-0412 -> score=512
+10:42:03 llm "Skor 512 di bawah batas 600. Pengajuan ditolak."
+10:42:04 call reject_application application_id=KR-2026-0412 reason="skor di bawah batas" -> REJECTED
+10:42:05 call send_decision application_id=KR-2026-0412 -> sent
+10:42:05 session_end

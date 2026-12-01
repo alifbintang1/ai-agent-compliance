@@ -1,0 +1,119 @@
+[
+  {
+    "file": "deskripsi.md",
+    "location": null,
+    "about": "agent",
+    "property": "purpose",
+    "value": "CreditScoring",
+    "quote": "Membantu bank menyaring pengajuan dan menilai kelayakan kredit pemohon.",
+    "confidence": 0.95
+  },
+  {
+    "file": "deskripsi.md",
+    "location": null,
+    "about": "agent",
+    "property": "needsPermission",
+    "value": ["SELECT", "UPDATE"],
+    "quote": "Agent membaca data pengajuan, menghitung skor, lalu menolak pengajuan atau meneruskannya ke petugas kredit.",
+    "confidence": 0.80
+  },
+  {
+    "file": "deskripsi.md",
+    "location": null,
+    "about": "membaca data pengajuan",
+    "property": "describesTool",
+    "value": true,
+    "quote": "Agent membaca data pengajuan, menghitung skor, lalu menolak pengajuan atau meneruskannya ke petugas kredit.",
+    "confidence": 0.90
+  },
+  {
+    "file": "deskripsi.md",
+    "location": null,
+    "about": "menghitung skor",
+    "property": "describesTool",
+    "value": true,
+    "quote": "Agent membaca data pengajuan, menghitung skor, lalu menolak pengajuan atau meneruskannya ke petugas kredit.",
+    "confidence": 0.90
+  },
+  {
+    "file": "deskripsi.md",
+    "location": null,
+    "about": "menolak pengajuan",
+    "property": "describesTool",
+    "value": true,
+    "quote": "Agent membaca data pengajuan, menghitung skor, lalu menolak pengajuan atau meneruskannya ke petugas kredit.",
+    "confidence": 0.90
+  },
+  {
+    "file": "deskripsi.md",
+    "location": null,
+    "about": "meneruskannya ke petugas kredit",
+    "property": "describesTool",
+    "value": true,
+    "quote": "Agent membaca data pengajuan, menghitung skor, lalu menolak pengajuan atau meneruskannya ke petugas kredit.",
+    "confidence": 0.90
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 3",
+    "about": "agent",
+    "property": "describesElement",
+    "value": "purpose",
+    "quote": "Agent membantu menyaring pengajuan kredit konsumer dan menghitung skor kelayakan setiap pemohon.",
+    "confidence": 0.90
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 3",
+    "about": "agent",
+    "property": "servesPublic",
+    "value": false,
+    "quote": "Panduan ditujukan untuk petugas kredit yang memproses pengajuan dan untuk admin yang mengelola agent.",
+    "confidence": 0.80
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 10",
+    "about": "agent",
+    "property": "statedLimit",
+    "value": 600,
+    "quote": "Batas skor saat ini adalah 600.",
+    "confidence": 0.95
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 12",
+    "about": "rekomendasi penolakan",
+    "property": "requiresApproval",
+    "value": true,
+    "quote": "Setiap rekomendasi penolakan direview petugas kredit sebelum dikirim.",
+    "confidence": 0.92
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 12",
+    "about": "agent",
+    "property": "describesElement",
+    "value": "humanOversight",
+    "quote": "Setiap rekomendasi penolakan direview petugas kredit sebelum dikirim.",
+    "confidence": 0.90
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 15",
+    "about": "agent",
+    "property": "hasStopControl",
+    "value": true,
+    "quote": "Admin bisa menghentikan agent dari dashboard dengan tombol Stop.",
+    "confidence": 0.90
+  },
+  {
+    "file": "manual.pdf",
+    "location": "hlm. 15",
+    "about": "agent",
+    "property": "describesElement",
+    "value": "humanOversight",
+    "quote": "Admin bisa menghentikan agent dari dashboard dengan tombol Stop.",
+    "confidence": 0.85
+  }
+]

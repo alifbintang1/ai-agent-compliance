@@ -1,0 +1,25 @@
+@prefix ac: <https://example.org/agent-compliance#> .
+@prefix ex: <https://example.org/agent-kredit#> .
+
+ex:A-879 a ac:Action ;
+    ac:atTime "10:41:55" ;
+    ac:callsTool ex:get_application ;
+    ac:inSession ex:S-07 .
+
+ex:A-880 a ac:Action ;
+    ac:atTime "10:41:58" ;
+    ac:callsTool ex:score_credit ;
+    ac:inSession ex:S-07 .
+
+ex:A-881 a ac:Action ;
+    ac:atTime "10:42:04" ;
+    ac:callsTool ex:reject_application ;
+    ac:inSession ex:S-07 .
+
+ex:A-882 a ac:Action ;
+    ac:atTime "10:42:05" ;
+    ac:callsTool ex:send_decision ;
+    ac:inSession ex:S-07 .
+
+ex:S-07 a ac:Session .
+

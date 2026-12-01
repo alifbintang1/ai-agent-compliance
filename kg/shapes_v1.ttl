@@ -1,0 +1,95 @@
+# SHACL shapes v1: dibuat oleh kg/scripts/onto_v1.py dari definisi yang sama dengan ontology_v1.ttl
+@prefix ac:   <https://example.org/agent-compliance#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix airo: <https://w3id.org/airo#> .
+@prefix vair: <https://w3id.org/vair#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+ac:shapes a owl:Ontology .
+
+ac:EvidenceShape a sh:NodeShape ; sh:targetClass ac:Evidence ;
+    sh:property [ sh:path ac:about ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Evidence harus membicarakan tepat satu agent atau tool."@id ] ;
+    sh:property [ sh:path ac:confidence ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+                  sh:minInclusive 0 ; sh:maxInclusive 1 ; sh:message "Confidence harus satu angka 0 sampai 1."@id ] ;
+    sh:property [ sh:path ac:location ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path ac:quote ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:or ( [ sh:path ac:fromSource ; sh:minCount 1 ; sh:maxCount 1 ] [ sh:path ac:fromReview ; sh:minCount 1 ] ) ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Evidence dari documentation harus membawa kutipan (quote)."@id ;
+        sh:select """PREFIX ac: <https://example.org/agent-compliance#>
+            SELECT $this WHERE { $this ac:fromSource ?s . ?s a ac:Documentation .
+                                 FILTER NOT EXISTS { $this ac:quote ?q } }""" ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Property ini tidak boleh diambil dari source tersebut (lihat ac:readFrom di ontology)."@id ;
+        sh:select """PREFIX ac: <https://example.org/agent-compliance#>
+            SELECT $this ?path WHERE { $this ?path ?v ; ac:fromSource ?s . ?s a ?srcType .
+                FILTER (?srcType IN (ac:Documentation, ac:Code, ac:Log))
+                ?path ac:readFrom ?any .
+                FILTER NOT EXISTS { ?path ac:readFrom ?srcType } }""" ] ;
+    sh:property [ sh:path ac:requiresApproval ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:affectsPerson ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasStopControl ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:logRetentionDays ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ac:sideEffect ; sh:in ( "none" "write" "external" "delete" ) ] ;
+    sh:property [ sh:path ac:describesTool ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:describesElement ; sh:in ( "provider" "purpose" "accuracy" "limitations" "humanOversight" "maintenance" "logging" ) ] ;
+    sh:property [ sh:path ac:servesPublic ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:statedLimit ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ac:controlInPrompt ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path ac:hasOwnIdentity ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:logsToolCalls ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasAlerting ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasInputGuardrail ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasTests ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasExplanationRoute ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:recordsAgentId ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:logCoversTools ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:emotionRecognition ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:informsAboutAI ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:disclosesAI ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:describesLogging ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:describesIncidentProcedure ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:describesSecurityMeasures ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:describesTesting ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:namesResponsibleParty ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasFRIA ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:hasEscalationPath ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:errorsEscalated ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:resistsInjection ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:testedBeforeRelease ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ac:approvalsBySystemAccount ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ac:medianApprovalSeconds ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path ac:overrideRate ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path ac:oldestEntryDays ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ac:actionsWithoutApproval ; sh:datatype xsd:integer ] .
+
+ac:PermissionShape a sh:NodeShape ; sh:targetClass ac:Permission ;
+    sh:property [ sh:path ac:operation ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "SELECT" "INSERT" "UPDATE" "DELETE" ) ] .
+
+ac:ActionShape a sh:NodeShape ; sh:targetClass ac:Action ;
+    sh:property [ sh:path ac:callsTool ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ac:Tool ] ;
+    sh:property [ sh:path ac:inSession ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ac:atTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+ac:RuleShape a sh:NodeShape ; sh:targetClass ac:Rule ;
+    sh:property [ sh:path ac:fromFramework ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ac:Framework ] ;
+    sh:property [ sh:path ac:checkKind ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "pattern" "threshold" "difference" "toolset" "checklist" "presence" "consistency" "control" "approval_quality" ) ] ;
+    sh:property [ sh:path ac:scope ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "agent" "agent_affects_person" "agent_public" "tool_affects_person" "tool_irreversible" "tool_with_approval" ) ] ;
+    sh:property [ sh:path ac:checkMode ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "Otomatis" "Semi-otomatis" "Manual" ) ] ;
+    sh:property [ sh:path ac:defaultRiskLevel ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ac:RiskLevel ] ;
+    sh:property [ sh:path ac:article ; sh:minCount 1 ; sh:datatype xsd:string ] .
+
+ac:ComplianceRiskShape a sh:NodeShape ; sh:targetClass ac:ComplianceRisk ;
+    sh:property [ sh:path ac:forAgent ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ac:forRule ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ac:Rule ] ;
+    sh:property [ sh:path ac:forTarget ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ac:hasRiskLevel ; sh:maxCount 1 ; sh:class ac:RiskLevel ] ;
+    sh:property [ sh:path ac:basedOn ; sh:class ac:Evidence ] ;
+    sh:or ( [ sh:path ac:hasRiskLevel ; sh:minCount 1 ] [ sh:path ac:reviewStatus ; sh:minCount 1 ] ) ;
+    sh:message "Compliance risk harus punya risk level, atau masuk human review."@id .

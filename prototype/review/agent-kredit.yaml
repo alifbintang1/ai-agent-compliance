@@ -1,0 +1,15 @@
+# Keputusan human review untuk agent kredit, sesuai contoh di proposal (tab Main, langkah 5).
+# Format: satu keputusan per compliance risk. target diisi nama tool, atau "agent" (default).
+reviewer: contoh dari proposal
+keputusan:
+  - rule: E03
+    target: reject_application
+    status: Disetujui
+    catatan: >-
+      Reviewer membuka manual hlm. 12, agent.yaml baris 34, dan action A-881, lalu menyetujui
+      compliance risk ini. Saran: tambahkan approval di code, atau ubah manual.
+  - rule: E05
+    status: Ditutup
+    evidence:
+      hasStopControl: true
+    catatan: Reviewer mengecek dashboard dan tombol Stop memang ada.
