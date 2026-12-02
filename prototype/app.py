@@ -21,7 +21,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "kg" / "scripts"))
 
 import assess  # noqa: E402
-import scenarios  # noqa: E402
 from pipeline import report  # noqa: E402
 
 REPO = "https://github.com/alifbintang1/ai-agent-compliance"
@@ -119,9 +118,6 @@ div[data-testid="stRadio"] label p {font-size: 0.9rem;}
 .snip mark {background: #FFE9A8; padding: 0;}
 .muted {color: #5B6573; font-size: 0.86rem;}
 .small {font-size: 0.84rem;}
-.note {border: 1px solid #E1E4E8; border-left: 3px solid #A04E0B; border-radius: 4px; padding: 0.6rem 0.9rem;
-       margin: 0 0 1rem; background: #FFFCF8; font-size: 0.9rem;}
-.note b {font-weight: 600;}
 .chain {font-size: 1rem; margin: 0.3rem 0 0.8rem;}
 .chain b {font-weight: 600;}
 .chain .arrow {display: inline; padding: 0 0.5rem;}
@@ -148,11 +144,11 @@ def agents():
 
 
 @st.cache_data(show_spinner=False)
-def run_assessment(folder, collected, use_review, scenario="asli"):
+def run_assessment(folder, collected, use_review):
     from rdflib import RDFS
 
     from pipeline.common import AC, short
-    folder = scenarios.prepare(folder, scenario)
+    folder = Path(folder)
     review = HERE / "review" / f"{folder.name}.yaml"
     ctx = assess.run(folder, date.fromisoformat(collected), quiet=True,
                      review_file=review if use_review and review.exists() else None)
@@ -351,25 +347,6 @@ def pipeline_strip(summary):
         if i < len(steps) - 1:
             parts.append('<div class="arrow">&rarr;</div>')
     st.markdown(f'<div class="pipe">{"".join(parts)}</div>', unsafe_allow_html=True)
-
-
-def scenario_note(summary, base, label, desc):
-    def key(r):
-        return (r["rule"], r["target"])
-    old, new = {key(r): r for r in base["assessment"]}, {key(r): r for r in summary["assessment"]}
-    lines = []
-    for k in sorted(set(new) - set(old)):
-        lines.append(f"muncul: {k[0]} pada {k[1]} ({level_of(new[k])})")
-    for k in sorted(set(old) - set(new)):
-        lines.append(f"hilang: {k[0]} pada {k[1]}")
-    for k in sorted(set(old) & set(new)):
-        a, b = old[k], new[k]
-        if (report.result_text(a), level_of(a)) != (report.result_text(b), level_of(b)):
-            lines.append(f"berubah: {k[0]} pada {k[1]}, {report.result_text(a)} ({level_of(a)}) menjadi "
-                         f"{report.result_text(b)} ({level_of(b)})")
-    body = "<br>".join(html.escape(x) for x in lines) or "Tidak ada compliance risk yang berubah."
-    st.markdown(f'<div class="note"><b>Skenario: {html.escape(label)}.</b> {html.escape(desc)}<br>'
-                f'Dibanding agent asli: <br>{body}</div>', unsafe_allow_html=True)
 
 
 def rule_title(rules, rid):
@@ -662,12 +639,6 @@ def sidebar(all_agents):
         info = all_agents[key]
         st.markdown(f'<p class="muted">Code: {html.escape(info["framework"])}<br>Log: {html.escape(info["bentuk_log"])}'
                     f'<br>Log dikumpulkan {html.escape(info["tanggal_log_dikumpulkan"])}</p>', unsafe_allow_html=True)
-        st.markdown("#### Coba ubah agent")
-        can = key == "agent-kredit"
-        scen = st.selectbox("Skenario", list(scenarios.SCENARIOS), format_func=lambda k: scenarios.SCENARIOS[k][0],
-                            disabled=not can, label_visibility="collapsed", key=f"scen-{key}")
-        desc = scenarios.SCENARIOS[scen][1] if can else "Skenario tersedia untuk agent kredit."
-        st.markdown(f'<p class="muted">{html.escape(desc)}</p>', unsafe_allow_html=True)
         has_review = (HERE / "review" / f"{key}.yaml").exists()
         use_review = st.checkbox("Terapkan keputusan human review", value=has_review, disabled=not has_review,
                                  help="Keputusan reviewer dari file review/<agent>.yaml disimpan ke KG.")
@@ -681,12 +652,12 @@ def sidebar(all_agents):
                     unsafe_allow_html=True)
         st.divider()
         st.markdown(f'<p class="muted"><a href="{REPO}">Source code dan dataset</a></p>', unsafe_allow_html=True)
-    return key, info, (scen if can else "asli"), use_review
+    return key, info, use_review
 
 
 def main():
     all_agents = agents()
-    key, info, scen, use_review = sidebar(all_agents)
+    key, info, use_review = sidebar(all_agents)
     st.markdown('<div class="eyebrow">Prototype tesis</div>', unsafe_allow_html=True)
     st.title("Compliance risk assessment untuk AI agent")
     st.markdown('<p class="lead">Documentation, code, dan log sebuah agent disatukan dalam satu knowledge graph, lalu '
@@ -694,8 +665,7 @@ def main():
                 'compliance risk membawa evidence yang bisa ditelusuri sampai ke baris atau halaman asalnya.</p>',
                 unsafe_allow_html=True)
     with st.spinner("Menjalankan extraction, penalaran, dan check..."):
-        summary, files, rules, ns = run_assessment(str(info["path"]), info["tanggal_log_dikumpulkan"], use_review, scen)
-        base = run_assessment(str(info["path"]), info["tanggal_log_dikumpulkan"], use_review)[0] if scen != "asli" else None
+        summary, files, rules, ns = run_assessment(str(info["path"]), info["tanggal_log_dikumpulkan"], use_review)
     folder = Path(summary["_folder"])
     lg = summary["log"]
     rc = ", ".join(summary["reasoning"]["risk_class"]) or "tidak diketahui"
@@ -707,12 +677,9 @@ def main():
                 f'<span class="item">Waktu proses <b>{summary["timing"].get("total", 0):.1f} detik</b></span></div>',
                 unsafe_allow_html=True)
     pipeline_strip(summary)
-    if base is not None:
-        label, desc, _ = scenarios.SCENARIOS[scen]
-        scenario_note(summary, base, label, desc)
     t1, t2, t3, t4, t5 = st.tabs(["Compliance risk", "Penalaran", "Source agent", "Knowledge graph", "Metode"])
     with t1:
-        tab_risks(summary, rules, folder, f"{key}-{scen}-{use_review}")
+        tab_risks(summary, rules, folder, f"{key}-{use_review}")
     with t2:
         tab_reasoning(summary, rules)
     with t3:
