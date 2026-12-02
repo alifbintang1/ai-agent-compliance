@@ -11,6 +11,18 @@ baseRadius = "4px"
 baseFontSize = 15
 font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
 headingFont = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+redColor = "#9B2C2C"
+redBackgroundColor = "#F8EDED"
+orangeColor = "#A04E0B"
+orangeBackgroundColor = "#FBF1E6"
+yellowColor = "#806300"
+yellowBackgroundColor = "#FAF4DE"
+greenColor = "#2F6B3B"
+greenBackgroundColor = "#EDF5EE"
+grayColor = "#4B5563"
+grayBackgroundColor = "#EEF0F3"
+blueColor = "#0F4C5C"
+blueBackgroundColor = "#E8F0F2"
 codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
 
 [theme.sidebar]
