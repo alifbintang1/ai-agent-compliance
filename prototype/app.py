@@ -636,23 +636,13 @@ def sidebar(all_agents):
         key = st.selectbox("Agent yang dinilai", list(all_agents), format_func=lambda k: LABELS.get(k, k),
                            label_visibility="collapsed")
         info = all_agents[key]
-        st.markdown(f'<p class="muted">Code: {html.escape(info["framework"])}<br>Log: {html.escape(info["bentuk_log"])}'
-                    f'<br>Log dikumpulkan {html.escape(info["tanggal_log_dikumpulkan"])}</p>', unsafe_allow_html=True)
-        st.markdown('<p class="muted">Agent di sini sudah ada di dataset. Setiap kali dipilih, pipeline dijalankan ulang '
-                    'dari folder agent-nya.</p>', unsafe_allow_html=True)
         has_review = (HERE / "review" / f"{key}.yaml").exists()
-        use_review = st.checkbox("Terapkan keputusan human review", value=has_review, disabled=not has_review,
-                                 help="Keputusan reviewer dari file review/<agent>.yaml disimpan ke KG.")
+        use_review = st.checkbox("Terapkan keputusan human review", value=has_review, disabled=not has_review)
         st.divider()
         st.markdown("#### Cara membaca")
-        st.markdown('<div class="legend">Tulisan seperti <b>Yes-No-No</b> adalah hasil check di documentation, code, '
-                    'dan log, berurutan.<br>'
-                    '<span class="v-Yes"><b>Yes</b></span>: menurut source itu, kewajibannya dipenuhi<br>'
-                    '<span class="v-No"><b>No</b></span>: menurut source itu, tidak dipenuhi<br>'
-                    '<span class="v-Unknown"><b>Unknown</b></span>: source itu tidak menyebut apa-apa<br><br>'
-                    'Jadi Yes-No-No berarti documentation menjanjikan sesuatu, tapi code dan log tidak '
-                    'menunjukkannya.</div>',
-                    unsafe_allow_html=True)
+        st.markdown('<div class="legend"><b>Yes-No-No</b> = hasil check di documentation, code, dan log.<br>'
+                    '<span class="v-Yes"><b>Yes</b></span> dipenuhi, <span class="v-No"><b>No</b></span> tidak dipenuhi, '
+                    '<span class="v-Unknown"><b>Unknown</b></span> tidak disebut.</div>', unsafe_allow_html=True)
         st.divider()
         st.markdown(f'<p class="muted"><a href="{REPO}">Source code dan dataset</a></p>', unsafe_allow_html=True)
     return key, info, use_review
@@ -661,7 +651,6 @@ def sidebar(all_agents):
 def main():
     all_agents = agents()
     key, info, use_review = sidebar(all_agents)
-    st.markdown('<div class="eyebrow">Prototype tesis</div>', unsafe_allow_html=True)
     st.title("Compliance risk assessment untuk AI agent")
     st.markdown('<p class="lead">Prototype ini membaca documentation, code, dan log sebuah AI agent, menyatukannya '
                 'dalam knowledge graph, lalu mengecek 21 rule dari EU AI Act dan IMDA. Setiap compliance risk bisa '
