@@ -13,7 +13,9 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+from rdflib import URIRef
 import streamlit as st
+import streamlit.components.v1 as components
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -551,8 +553,210 @@ def tab_source(folder):
                             unsafe_allow_html=True)
 
 
+SRC_GRAPHS = ("documentation", "code", "log")
+SKIP_PROPS = {"type", "about", "fromSource", "location", "confidence", "quote", "fromReview"}
+
+
+def _local(x):
+    return str(x).split("#")[-1]
+
+
+def _ev_value(ds, o):
+    from rdflib import Literal
+    if isinstance(o, Literal):
+        v = o.toPython()
+        return str(v).lower() if isinstance(v, bool) else str(v)
+    op = ds.value(o, URIRef("https://example.org/agent-compliance#operation"))
+    return str(op) if op is not None else _local(o)
+
+
+@st.cache_data(show_spinner=False)
+def extraction_rows(trig, ns):
+    """Semua evidence di named graph documentation, code, dan log, satu baris per evidence."""
+    ds = load_graph(trig)
+    rows = []
+    for source in SRC_GRAPHS:
+        g = ds.graph(URIRef(ns + source))
+        for ev in sorted(set(g.subjects(URIRef("http://www.w3.org/1999/02/22-rdf-syntax-ns#type"),
+                                        URIRef("https://example.org/agent-compliance#Evidence")))):
+            props = {}
+            for pr, o in g.predicate_objects(ev):
+                if _local(pr) not in SKIP_PROPS:
+                    props.setdefault(_local(pr), []).append(_ev_value(ds, o))
+            get = lambda name: g.value(ev, URIRef("https://example.org/agent-compliance#" + name))  # noqa: E731
+            conf = get("confidence")
+            for prop, vals in props.items():
+                rows.append({"Source": source, "Evidence": _local(ev), "Tentang": _local(get("about")),
+                             "Property": prop, "Nilai": ", ".join(sorted(vals)),
+                             "File": _local(get("fromSource")), "Lokasi": str(get("location") or ""),
+                             "Confidence": float(conf.toPython()) if conf is not None else None,
+                             "Kutipan": str(get("quote") or "")})
+    return rows
+
+
+@st.cache_data(show_spinner=False)
+def extraction_actions(trig, ns):
+    """Jumlah action per tool di named graph log."""
+    ds = load_graph(trig)
+    g = ds.graph(URIRef(ns + "log"))
+    counts = {}
+    for _, tool in g.subject_objects(URIRef("https://example.org/agent-compliance#callsTool")):
+        counts[_local(tool)] = counts.get(_local(tool), 0) + 1
+    return counts
+
+
+def extraction_graph(rows, actions, linking, agent_local, sources):
+    """Graph Cytoscape: evidence per source, agent dan tool di tengah, entity linking (sameAs)."""
+    col = {"documentation": 0, "mention": 1, "center": 2, "code": 3, "code2": 4, "log": 5}
+    xs = [0, 270, 520, 780, 1020, 1290]
+    color = {"documentation": "#5F7F99", "code": "#0F4C5C", "log": "#94784A"}
+    mention = {x["node"]: x for x in linking}
+    nodes, edges, ys = [], [], {k: 0 for k in col}
+
+    def place(kind):
+        y = ys[kind]
+        ys[kind] += 1
+        return {"x": xs[col[kind]], "y": y * 74}
+
+    tools = sorted({r["Tentang"] for r in rows if r["Tentang"] != agent_local and r["Tentang"] not in mention}
+                   | {x["tool"] for x in linking if x["tool"]} | set(actions))
+    nodes.append({"data": {"id": agent_local, "label": "agent", "kind": "agent",
+                           "info": f"Agent yang dinilai ({agent_local})"}, "position": place("center")})
+    for t in tools:
+        nodes.append({"data": {"id": t, "label": t, "kind": "tool", "info": f"Tool {t}"}, "position": place("center")})
+    for node, x in mention.items():
+        if "documentation" in sources:
+            nodes.append({"data": {"id": node, "label": f'"{x["mention"]}"', "kind": "mention",
+                                   "info": f'Nama di documentation: "{x["mention"]}". Entity linking: sama dengan '
+                                           f'{x["tool"] or "-"} (confidence {num(x["confidence"])}).'},
+                          "position": place("mention")})
+            if x["tool"]:
+                edges.append({"data": {"source": node, "target": x["tool"], "label": "sameAs", "kind": "sameAs"}})
+    seen = {}
+    for r in rows:
+        if r["Source"] not in sources:
+            continue
+        ev = r["Evidence"]
+        fact = f'{r["Property"]} = {r["Nilai"]}'
+        short_fact = fact if len(fact) <= 42 else fact[:40] + "..."
+        where = f'{r["File"]} {r["Lokasi"]}'.strip()
+        if ev in seen:
+            seen[ev]["data"]["info"] += f"\n{fact}"
+            continue
+        info = f'{r["Source"]} · {where} · confidence {num(r["Confidence"])}\n{fact}'
+        if r["Kutipan"]:
+            info += f'\nKutipan: "{r["Kutipan"]}"'
+        kind = r["Source"]
+        if kind == "code" and ys["code"] > ys["code2"]:
+            kind = "code2"  # evidence code dibagi ke dua kolom supaya graph tidak terlalu tinggi
+        node = {"data": {"id": ev, "label": f"{short_fact}\n{where}", "kind": r["Source"], "color": color[r["Source"]],
+                         "info": info}, "position": place(kind)}
+        seen[ev] = node
+        nodes.append(node)
+        target = r["Tentang"]
+        if target in mention and "documentation" not in sources:
+            continue
+        edges.append({"data": {"source": ev, "target": target, "label": "about", "kind": "about"}})
+    if "log" in sources:
+        for tool, n in sorted(actions.items()):
+            aid = f"actions-{tool}"
+            nodes.append({"data": {"id": aid, "label": f"{n} action", "kind": "action",
+                                   "info": f"{n} action di log memanggil {tool}"}, "position": place("log")})
+            edges.append({"data": {"source": aid, "target": tool, "label": "callsTool", "kind": "calls"}})
+    return nodes, edges
+
+
+GRAPH_HTML = """<!doctype html><html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+<style>
+body {margin:0; font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif; color:#1C2430;}
+#wrap {position:relative; height:__H__px;}
+#cy {position:absolute; inset:0; border:1px solid #E1E4E8; border-radius:4px; background:#FFFFFF;}
+#side {position:absolute; top:10px; right:10px; width:250px; max-height:70%; border:1px solid #E1E4E8;
+       border-radius:4px; padding:9px 11px; font-size:12.5px; overflow:auto; background:rgba(250,251,252,0.96);
+       white-space:pre-wrap; line-height:1.45; box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+#side b {font-weight:600;}
+.cols {display:flex; font-size:11px; color:#5B6573; text-transform:uppercase; letter-spacing:.06em; margin:0 0 6px;}
+.cols span {flex:1;}
+</style></head><body>
+<div id="wrap"><div id="cy"></div><div id="side"><b>Klik node</b> untuk melihat isinya.
+
+Kolom dari kiri: documentation, nama di documentation, agent dan tool, code (dua kolom), log.
+
+Klik area kosong untuk kembali ke tampilan penuh. Gulir untuk zoom.
+
+Garis putus-putus: entity linking (sameAs).</div></div>
+<script>
+const cy = cytoscape({container: document.getElementById('cy'), elements: __ELEMENTS__, layout: {name: 'preset'},
+  wheelSensitivity: 0.25, minZoom: 0.2, maxZoom: 2.5,
+  style: [
+    {selector: 'node', style: {'label': 'data(label)', 'font-size': 10, 'text-wrap': 'wrap', 'text-max-width': 210,
+      'text-valign': 'center', 'color': '#1C2430', 'background-color': '#FFFFFF', 'border-width': 1.2,
+      'border-color': '#AEB5BF', 'shape': 'round-rectangle', 'width': 220, 'height': 46, 'padding': 4}},
+    {selector: 'node[kind="documentation"], node[kind="code"], node[kind="log"]',
+      style: {'border-color': 'data(color)', 'border-width': 1.6}},
+    {selector: 'node[kind="tool"]', style: {'shape': 'ellipse', 'width': 190, 'height': 40, 'font-weight': 600,
+      'background-color': '#F3F7F8', 'border-color': '#0F4C5C'}},
+    {selector: 'node[kind="agent"]', style: {'shape': 'ellipse', 'width': 150, 'height': 44, 'font-weight': 600,
+      'background-color': '#0F4C5C', 'color': '#FFFFFF', 'border-color': '#0F4C5C'}},
+    {selector: 'node[kind="mention"]', style: {'shape': 'ellipse', 'border-style': 'dashed', 'width': 200, 'height': 40}},
+    {selector: 'node[kind="action"]', style: {'width': 120, 'height': 32, 'background-color': '#F7F3EC',
+      'border-color': '#94784A'}},
+    {selector: 'edge', style: {'width': 1, 'line-color': '#C3C9D1', 'target-arrow-color': '#C3C9D1',
+      'target-arrow-shape': 'triangle', 'arrow-scale': 0.7, 'curve-style': 'bezier'}},
+    {selector: 'edge[kind="sameAs"]', style: {'line-style': 'dashed', 'line-color': '#0F4C5C',
+      'target-arrow-color': '#0F4C5C', 'width': 1.4}},
+    {selector: '.faded', style: {'opacity': 0.15}},
+    {selector: 'node:selected', style: {'border-width': 3}}
+  ]});
+const box = document.getElementById('cy');
+function fitIfVisible() {
+  if (box.clientWidth > 0 && box.clientHeight > 0) { cy.resize(); cy.fit(undefined, 24); }
+}
+new ResizeObserver(fitIfVisible).observe(box);
+fitIfVisible();
+const side = document.getElementById('side');
+const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+cy.on('tap', 'node', e => {
+  const n = e.target;
+  const near = n.neighborhood('node').map(m => '- ' + esc(m.data('label').split('\\n')[0])).join('\\n');
+  side.innerHTML = '<b>' + esc(n.data('label').split('\\n')[0]) + '</b>\\n\\n' + esc(n.data('info')) +
+                   (near ? '\\n\\n<b>Terhubung dengan</b>\\n' + near : '');
+  cy.elements().addClass('faded');
+  n.closedNeighborhood().removeClass('faded');
+  n.closedNeighborhood().connectedEdges().removeClass('faded');
+});
+cy.on('tap', e => { if (e.target === cy) { cy.elements().removeClass('faded'); cy.fit(undefined, 24); } });
+</script></body></html>"""
+
+
+def kg_extraction_section(summary, files, ns):
+    st.markdown("#### KG hasil extraction")
+    rows = extraction_rows(files["kg.trig"], ns)
+    actions = extraction_actions(files["kg.trig"], ns)
+    n_ev = {s_: len({r["Evidence"] for r in rows if r["Source"] == s_}) for s_ in SRC_GRAPHS}
+    st.markdown(f'<p class="muted">Semua evidence yang diambil dari ketiga source: {n_ev["documentation"]} dari '
+                f'documentation, {n_ev["code"]} dari code, dan {n_ev["log"]} dari log, ditambah '
+                f'{sum(actions.values())} action yang diringkas per tool. Graph bisa di-zoom dan digeser. Klik satu node '
+                'untuk melihat isinya dan node yang terhubung.</p>', unsafe_allow_html=True)
+    sources = st.pills("Source", list(SRC_GRAPHS), selection_mode="multi", default=list(SRC_GRAPHS),
+                       key=f"kgsrc-{ns}", label_visibility="collapsed") or []
+    nodes, edges = extraction_graph(rows, actions, summary["linking"], summary["_agent_local"], set(sources))
+    height = 720
+    page = GRAPH_HTML.replace("__ELEMENTS__", json.dumps(nodes + edges)).replace("__H__", str(height))
+    components.html(page, height=height + 10)
+    with st.expander(f"Tabel semua evidence ({len({r['Evidence'] for r in rows})})"):
+        df = pd.DataFrame([r for r in rows if r["Source"] in sources])
+        if not df.empty:
+            df["Confidence"] = df["Confidence"].map(num)
+        st.dataframe(df, hide_index=True, width="stretch", height=420,
+                     column_config={"Kutipan": st.column_config.TextColumn(width="large")})
+
+
 def tab_kg(summary, files, ns):
     agent_local = summary.get("_agent_local")
+    kg_extraction_section(summary, files, ns)
+    st.divider()
     c1, c2 = st.columns([3, 2], gap="large")
     with c1:
         st.markdown("#### Isi knowledge graph")
@@ -636,8 +840,7 @@ def sidebar(all_agents):
         key = st.selectbox("Agent yang dinilai", list(all_agents), format_func=lambda k: LABELS.get(k, k),
                            label_visibility="collapsed")
         info = all_agents[key]
-        has_review = (HERE / "review" / f"{key}.yaml").exists()
-        use_review = st.checkbox("Terapkan keputusan human review", value=has_review, disabled=not has_review)
+        use_review = (HERE / "review" / f"{key}.yaml").exists()
         st.divider()
         st.markdown("#### Cara membaca")
         st.markdown('<div class="legend"><b>Yes-No-No</b> = hasil check di documentation, code, dan log.<br>'
