@@ -1,6 +1,6 @@
-rdflib>=7.0
-pyshacl>=0.26
-pyyaml>=6.0
-pypdf>=4.0
-streamlit>=1.50
-pandas>=2.0
+rdflib==7.6.0
+pyshacl==0.40.2
+pyyaml==6.0.2
+pypdf==6.5.0
+streamlit==1.52.2
+pandas==2.2.2
