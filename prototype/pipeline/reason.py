@@ -13,6 +13,11 @@ from .common import AC, short
 from .rules import rule_specs
 
 IRREVERSIBLE = {"external", "delete"}
+NO_TARGET = {"agent_affects_person": "agent tidak punya tool yang memutus nasib orang",
+             "agent_public": "agent tidak melayani publik",
+             "tool_affects_person": "agent tidak punya tool yang memutus nasib orang",
+             "tool_irreversible": "agent tidak punya tool yang mengirim keluar atau menghapus data",
+             "tool_with_approval": "tidak ada approval di log"}
 
 
 def canonical(ctx):
@@ -61,13 +66,13 @@ def reason(ctx):
     for rule_id, spec in rule_specs(ctx).items():
         rule = AC[rule_id]
         if spec["risk_class"] and not spec["risk_class"] & risk_classes:
-            not_applied.append((rule_id, "risk class agent bukan " + ", ".join(short(ctx, r) for r in spec["risk_class"])))
+            not_applied.append((rule_id, "agent bukan " + " atau ".join(short(ctx, x) for x in spec["risk_class"])))
             continue
         if spec["purpose"] and not spec["purpose"] & purposes:
-            not_applied.append((rule_id, "purpose agent bukan " + ", ".join(short(ctx, p) for p in spec["purpose"])))
+            not_applied.append((rule_id, "purpose agent bukan " + " atau ".join(short(ctx, p) for p in spec["purpose"])))
             continue
         if not targets[spec["scope"]]:
-            not_applied.append((rule_id, f"tidak ada target untuk scope {spec['scope']}"))
+            not_applied.append((rule_id, NO_TARGET.get(spec["scope"], f"tidak ada target ({spec['scope']})")))
             continue
         for t in targets[spec["scope"]]:
             g.add((rule, AC.appliesTo, t))

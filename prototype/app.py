@@ -40,21 +40,18 @@ GRAPH_INFO = {
     "penalaran": "Risk class agent dan rule yang berlaku",
     "assessment": "Compliance risk dan keputusan human review",
 }
-KIND_TEXT = {"pattern": "Yes/No/Unknown per source", "threshold": "batas angka", "difference": "selisih permission",
-             "toolset": "daftar tool per source", "checklist": "elemen wajib documentation",
-             "presence": "satu source cukup", "consistency": "purpose dibandingkan perilaku",
-             "control": "control di code atau hanya di system prompt", "approval_quality": "kualitas approval"}
 # Arti pattern (sheet Pola di catalog). Unknown di documentation dibaca sebagai No.
 POLA_TEXT = {
-    ("Yes", "Yes", "Yes"): "Kewajiban terpenuhi di ketiga source.",
-    ("Yes", "Yes", "No"): "Control ada di code, tapi dilewati saat agent berjalan.",
-    ("Yes", "No", "No"): "Documentation menjanjikan sesuatu yang tidak ada di code dan tidak terjadi di log. "
-                         "Documentation tidak sesuai kenyataan.",
-    ("No", "Yes", "Yes"): "Control ada dan berjalan, tapi documentation tidak menyebutnya.",
-    ("No", "No", "No"): "Kewajiban ini belum ditangani di source mana pun.",
-    ("Yes", "No", "Yes"): "Control berjalan di luar code agent, misalnya lewat proses manual.",
-    ("No", "Yes", "No"): "Control ada di code, tapi tidak terlihat dipakai dan tidak didokumentasikan.",
-    ("No", "No", "Yes"): "Hanya ada jejak control di log.",
+    ("Yes", "Yes", "Yes"): "Ketiga source sama-sama menunjukkan kewajiban ini dipenuhi.",
+    ("Yes", "Yes", "No"): "Code sudah mengaturnya, tapi di log ternyata dilewati.",
+    ("Yes", "No", "No"): "Documentation menjanjikannya, tapi code tidak mengaturnya dan log menunjukkan hal itu "
+                         "tidak pernah terjadi.",
+    ("No", "Yes", "Yes"): "Code dan log menunjukkan ini sudah berjalan, tapi documentation tidak menyebutnya.",
+    ("No", "No", "No"): "Tidak ada satu source pun yang menunjukkan kewajiban ini ditangani.",
+    ("Yes", "No", "Yes"): "Documentation dan log menunjukkan ini terjadi, tapi code agent tidak mengaturnya. "
+                          "Mungkin dikerjakan di luar agent.",
+    ("No", "Yes", "No"): "Code mengaturnya, tapi tidak terlihat dipakai di log dan tidak disebut di documentation.",
+    ("No", "No", "Yes"): "Hanya log yang menunjukkan ini terjadi.",
 }
 EV_COLOR = {"documentation": "#5F7F99", "code": "#0F4C5C", "log": "#94784A", "human review": "#6B7280"}
 
@@ -203,41 +200,42 @@ def about_name(summary, node):
 
 
 def meaning(r):
-    """Arti hasil check dalam satu kalimat."""
+    """Arti hasil check dalam satu atau dua kalimat."""
     kind = r["kind"]
     if kind == "difference":
-        return (f"Agent diberi permission {', '.join(r['excess'])} yang tidak dibutuhkan tugasnya menurut documentation, "
-                "dan tidak pernah dipakai di log.")
+        return (f"Agent punya hak {' dan '.join(r['excess'])} di database, padahal tugasnya tidak butuh itu "
+                "dan log tidak pernah memakainya.")
     if kind == "checklist":
-        return f"Documentation tidak memuat elemen wajib instructions for use: {', '.join(r['missing'])}."
+        return f"Documentation belum memuat bagian yang wajib ada: {', '.join(r['missing'])}."
     if kind == "control":
-        extra = " Control approval terbukti dilanggar di log." if r.get("violated") else ""
-        return ("Control yang dijanjikan documentation hanya ditulis di system prompt, tidak dipaksakan di code: "
-                f"{', '.join(r['soft'])}.{extra}")
+        extra = " Di log, approval itu memang dilewati." if r.get("violated") else ""
+        return ("Documentation menjanjikan control ini, tapi di agent hanya ditulis di system prompt, tidak dipaksakan "
+                f"di code: {', '.join(r['soft'])}.{extra}")
     if kind == "presence":
-        return "Ditemukan tanda emotion recognition di code atau log."
+        return "Ada tanda emotion recognition di code atau log."
     if kind == "approval_quality":
-        return "Approval ada, tapi bermasalah: " + ", ".join(r["values"]) + "."
+        return "Approval-nya ada, tapi bermasalah: " + ", ".join(r["values"]) + "."
     if kind == "consistency":
-        return "Purpose di documentation tidak sesuai dengan tool yang memutus nasib orang."
+        return "Purpose di documentation tidak cocok dengan tool yang memutus nasib orang."
     values = r["values"]
     if kind == "toolset":
         if values[0] == "No":
             called = " dan dipanggil di log" if values[2] == "Yes" else ""
-            return f"Tool {r['target']} ada di code{called}, tapi tidak disebut di documentation."
+            return f"{r['target']} ada di code{called}, tapi documentation tidak pernah menyebutnya."
         return f"Documentation menyebut {r['target']}, tapi tool ini tidak ada di code."
     if all(v == "Unknown" for v in values):
-        return "Tidak ada evidence di source mana pun. Ini belum berarti melanggar (open-world), jadi diperiksa manusia."
+        return ("Belum ada evidence di source mana pun, jadi belum bisa disimpulkan melanggar. "
+                "Perlu dicek manusia.")
     if "No" not in values:
         known = [s for s, v in zip(SOURCES, values) if v == "Yes"]
-        return f"Hanya {' dan '.join(known)} yang menyebutnya. Source lain tidak punya evidence, jadi diperiksa manusia."
+        return f"Baru {' dan '.join(known)} yang menyebut ini. Source lain diam, jadi perlu dicek manusia."
     if kind == "threshold":
-        return "Nilai di source yang punya evidence berada di bawah batas minimum rule ini."
+        return "Angka di source yang ada berada di bawah batas minimum rule ini."
     key = tuple("No" if v == "Unknown" else v for v in values)
     text = POLA_TEXT.get(key, "")
     unknown = [s for s, v in zip(SOURCES, values) if v == "Unknown"]
     if unknown:
-        text += f" ({', '.join(unknown).capitalize()} tidak punya evidence.)"
+        text += f" {' dan '.join(unknown).capitalize()} tidak menyebut apa-apa soal ini."
     return text
 
 
@@ -433,8 +431,8 @@ def cr_detail(r, rules, folder, summary):
                 f'target: {html.escape(r["target"])}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="meaning"><b>Artinya.</b> {html.escape(meaning(r))}</div>', unsafe_allow_html=True)
     st.markdown(triple_html(r), unsafe_allow_html=True)
-    st.markdown(f'<p class="muted">Check ({KIND_TEXT.get(r["kind"], r["kind"])}): {html.escape(rule.get("checks", ""))}. '
-                f'Mode cek {rule.get("mode", "-").lower()}; confidence {num(r["confidence"])} (evidence paling lemah).</p>',
+    st.markdown(f'<p class="muted">Yang dicek: {html.escape(rule.get("checks", ""))}. Confidence {num(r["confidence"])}, '
+                f'diambil dari evidence yang paling lemah.</p>',
                 unsafe_allow_html=True)
     t1, t2 = st.tabs(["Evidence", "Graph"])
     with t1:
@@ -456,8 +454,8 @@ def cr_detail(r, rules, folder, summary):
                 with st.expander("Lihat di source"):
                     show_source(folder, e)
     with t2:
-        st.markdown('<p class="muted">Bagian KG yang mendasari compliance risk ini. Evidence dari documentation menunjuk '
-                    'nama seperti tertulis di teks, lalu entity linking menyamakannya dengan tool di code (sameAs).</p>',
+        st.markdown('<p class="muted">Potongan KG di balik compliance risk ini. Documentation menyebut tool dengan '
+                    'bahasanya sendiri, lalu entity linking menyamakannya dengan nama tool di code (sameAs).</p>',
                     unsafe_allow_html=True)
         st.graphviz_chart(evidence_dot(r, rules, summary), width="stretch")
 
@@ -469,8 +467,8 @@ def tab_risks(summary, rules, folder, key):
     st.markdown(f'<div class="levels">{len(crs)} compliance risk &nbsp; {badges}</div>', unsafe_allow_html=True)
     left, right = st.columns([5, 7], gap="large")
     with left:
-        st.markdown('<p class="muted">Diurutkan dari risk level tertinggi, lalu confidence. Pilih satu untuk melihat '
-                    'evidence-nya.</p>', unsafe_allow_html=True)
+        st.markdown('<p class="muted">Urut dari yang paling serius. Klik salah satu untuk melihat evidence-nya.</p>',
+                    unsafe_allow_html=True)
         labels = [f":{BADGE[level_of(r)]}-badge[{level_of(r)}] **{r['rule']}** {rule_title(rules, r['rule'])}" for r in crs]
         captions = [f"{r['target']} · {report.result_text(r)}" + (f" · {r['review']}" if r.get("review") else "")
                     for r in crs]
@@ -484,10 +482,10 @@ def tab_risks(summary, rules, folder, key):
     na = summary["reasoning"].get("not_applied", [])
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("#### Rule berlaku, tanpa compliance risk")
+        st.markdown("#### Rule yang lolos")
         st.markdown(", ".join(f"{r['rule']} ({r['target']})" for r in ok) or "-")
     with c2:
-        st.markdown("#### Rule tidak berlaku untuk agent ini")
+        st.markdown("#### Rule yang tidak berlaku")
         for rid, why in na:
             st.markdown(f'<div class="small">{rid}: {html.escape(why)}</div>', unsafe_allow_html=True)
 
@@ -502,8 +500,9 @@ def tab_reasoning(summary, rules):
     if not rs["why"]:
         st.markdown('<p class="muted">Purpose tidak ditemukan di documentation, jadi risk class tidak bisa disimpulkan.</p>',
                     unsafe_allow_html=True)
-    st.markdown('<p class="muted">Purpose diambil dari documentation, lalu dicocokkan ke use area di graph regulasi '
-                '(Annex III EU AI Act). Risk class menentukan rule mana yang berlaku.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="muted">Purpose agent dibaca dari documentation, lalu dicocokkan dengan Annex III EU AI Act. '
+                'Dari situ ketahuan risk class-nya, dan risk class menentukan rule mana yang berlaku.</p>',
+                unsafe_allow_html=True)
     c1, c2 = st.columns([3, 2], gap="large")
     with c1:
         st.markdown("#### Rule yang berlaku")
@@ -512,8 +511,9 @@ def tab_reasoning(summary, rules):
         st.dataframe(df, hide_index=True, width="stretch")
     with c2:
         st.markdown("#### Entity linking")
-        st.markdown('<p class="muted">Documentation menyebut tool dengan bahasa biasa. Nama itu disamakan dengan tool di '
-                    'code memakai kata dasar bahasa Indonesia.</p>', unsafe_allow_html=True)
+        st.markdown('<p class="muted">Documentation menyebut tool dengan bahasa sehari-hari, misalnya "rekomendasi '
+                    'penolakan". Prototype mencocokkannya dengan nama tool di code lewat kata dasarnya.</p>',
+                    unsafe_allow_html=True)
         df = pd.DataFrame([{"Di documentation": x["mention"], "Tool di code": x["tool"] or "-",
                             "Confidence": num(x["confidence"])} for x in summary["linking"]])
         st.dataframe(df, hide_index=True, width="stretch",
@@ -572,8 +572,8 @@ def tab_kg(summary, files, ns):
                     f"{lg.get('actions')} action  \nDocumentation: {doc['chunks']} bagian, {len(doc['accepted'])} klaim "
                     f"diterima, {len(doc['rejected'])} ditolak ({doc['llm']})")
     st.markdown("#### Competency questions")
-    st.markdown('<p class="muted">Pertanyaan yang harus bisa dijawab ontology, ditulis dalam SPARQL dan dijalankan '
-                'langsung ke KG hasil prototype.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="muted">Pertanyaan yang harus bisa dijawab ontology. Pilih satu, lalu query SPARQL-nya '
+                'langsung dijalankan ke KG di atas.</p>', unsafe_allow_html=True)
     try:
         from cq import CQ, PREFIX
     except ImportError:
@@ -632,23 +632,26 @@ def tab_method():
 
 def sidebar(all_agents):
     with st.sidebar:
-        st.markdown("**AI Agent Compliance**  \n<span class='muted'>Prototype tesis</span>", unsafe_allow_html=True)
         st.markdown("#### Agent")
         key = st.selectbox("Agent yang dinilai", list(all_agents), format_func=lambda k: LABELS.get(k, k),
                            label_visibility="collapsed")
         info = all_agents[key]
         st.markdown(f'<p class="muted">Code: {html.escape(info["framework"])}<br>Log: {html.escape(info["bentuk_log"])}'
                     f'<br>Log dikumpulkan {html.escape(info["tanggal_log_dikumpulkan"])}</p>', unsafe_allow_html=True)
+        st.markdown('<p class="muted">Agent di sini sudah ada di dataset. Setiap kali dipilih, pipeline dijalankan ulang '
+                    'dari folder agent-nya.</p>', unsafe_allow_html=True)
         has_review = (HERE / "review" / f"{key}.yaml").exists()
         use_review = st.checkbox("Terapkan keputusan human review", value=has_review, disabled=not has_review,
                                  help="Keputusan reviewer dari file review/<agent>.yaml disimpan ke KG.")
         st.divider()
         st.markdown("#### Cara membaca")
-        st.markdown('<div class="legend">Hasil check per source, berurutan documentation, code, log:<br>'
-                    '<span class="v-Yes"><b>Yes</b></span> source menunjukkan kewajiban dipenuhi<br>'
-                    '<span class="v-No"><b>No</b></span> source menunjukkan kewajiban tidak dipenuhi<br>'
-                    '<span class="v-Unknown"><b>Unknown</b></span> source tidak punya evidence<br><br>'
-                    'Contoh: <b>Yes-No-No</b> artinya documentation menjanjikan, tapi code dan log tidak.</div>',
+        st.markdown('<div class="legend">Tulisan seperti <b>Yes-No-No</b> adalah hasil check di documentation, code, '
+                    'dan log, berurutan.<br>'
+                    '<span class="v-Yes"><b>Yes</b></span>: menurut source itu, kewajibannya dipenuhi<br>'
+                    '<span class="v-No"><b>No</b></span>: menurut source itu, tidak dipenuhi<br>'
+                    '<span class="v-Unknown"><b>Unknown</b></span>: source itu tidak menyebut apa-apa<br><br>'
+                    'Jadi Yes-No-No berarti documentation menjanjikan sesuatu, tapi code dan log tidak '
+                    'menunjukkannya.</div>',
                     unsafe_allow_html=True)
         st.divider()
         st.markdown(f'<p class="muted"><a href="{REPO}">Source code dan dataset</a></p>', unsafe_allow_html=True)
@@ -660,9 +663,9 @@ def main():
     key, info, use_review = sidebar(all_agents)
     st.markdown('<div class="eyebrow">Prototype tesis</div>', unsafe_allow_html=True)
     st.title("Compliance risk assessment untuk AI agent")
-    st.markdown('<p class="lead">Documentation, code, dan log sebuah agent disatukan dalam satu knowledge graph, lalu '
-                'dicek terhadap 21 rule dari EU AI Act dan IMDA Model AI Governance Framework for Agentic AI. Setiap '
-                'compliance risk membawa evidence yang bisa ditelusuri sampai ke baris atau halaman asalnya.</p>',
+    st.markdown('<p class="lead">Prototype ini membaca documentation, code, dan log sebuah AI agent, menyatukannya '
+                'dalam knowledge graph, lalu mengecek 21 rule dari EU AI Act dan IMDA. Setiap compliance risk bisa '
+                'ditelusuri sampai ke baris code, halaman documentation, atau action di log asalnya.</p>',
                 unsafe_allow_html=True)
     with st.spinner("Menjalankan extraction, penalaran, dan check..."):
         summary, files, rules, ns = run_assessment(str(info["path"]), info["tanggal_log_dikumpulkan"], use_review)
