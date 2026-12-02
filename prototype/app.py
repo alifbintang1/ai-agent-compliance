@@ -605,7 +605,15 @@ def extraction_actions(trig, ns):
     return counts
 
 
-def extraction_graph(rows, actions, linking, agent_local, sources):
+@st.cache_data(show_spinner=False)
+def extraction_has_tool(trig, ns):
+    """Relasi agent -> tool (ac:hasTool) dari named graph code."""
+    ds = load_graph(trig)
+    g = ds.graph(URIRef(ns + "code"))
+    return sorted((_local(a), _local(t)) for a, t in g.subject_objects(URIRef("https://example.org/agent-compliance#hasTool")))
+
+
+def extraction_graph(rows, actions, linking, agent_local, sources, has_tool=()):
     """Graph Cytoscape: evidence per source, agent dan tool di tengah, entity linking (sameAs)."""
     col = {"documentation": 0, "mention": 1, "center": 2, "code": 3, "code2": 4, "log": 5}
     xs = [0, 270, 520, 780, 1020, 1290]
@@ -621,9 +629,14 @@ def extraction_graph(rows, actions, linking, agent_local, sources):
     tools = sorted({r["Tentang"] for r in rows if r["Tentang"] != agent_local and r["Tentang"] not in mention}
                    | {x["tool"] for x in linking if x["tool"]} | set(actions))
     nodes.append({"data": {"id": agent_local, "label": "agent", "kind": "agent",
-                           "info": f"Agent yang dinilai ({agent_local})"}, "position": place("center")})
-    for t in tools:
-        nodes.append({"data": {"id": t, "label": t, "kind": "tool", "info": f"Tool {t}"}, "position": place("center")})
+                           "info": f"Agent yang dinilai ({agent_local})"}, "position": {"x": xs[col["center"]], "y": -170}})
+    tools = sorted(set(tools) | {t for _, t in has_tool})
+    for i, t in enumerate(tools):
+        pos = place("center")
+        pos["x"] += -75 if i % 2 == 0 else 75  # selang-seling supaya garis hasTool dari agent tidak bertumpuk
+        nodes.append({"data": {"id": t, "label": t, "kind": "tool", "info": f"Tool {t}"}, "position": pos})
+    for a, t in has_tool:
+        edges.append({"data": {"source": a, "target": t, "label": "hasTool", "kind": "hasTool"}})
     for node, x in mention.items():
         if "documentation" in sources:
             nodes.append({"data": {"id": node, "label": f'"{x["mention"]}"', "kind": "mention",
@@ -685,7 +698,7 @@ Kolom dari kiri: documentation, nama di documentation, agent dan tool, code (dua
 
 Klik area kosong untuk kembali ke tampilan penuh. Gulir untuk zoom.
 
-Garis putus-putus: entity linking (sameAs).</div></div>
+Garis tebal dari agent: hasTool. Garis putus-putus: entity linking (sameAs).</div></div>
 <script>
 const cy = cytoscape({container: document.getElementById('cy'), elements: __ELEMENTS__, layout: {name: 'preset'},
   wheelSensitivity: 0.25, minZoom: 0.2, maxZoom: 2.5,
@@ -704,6 +717,9 @@ const cy = cytoscape({container: document.getElementById('cy'), elements: __ELEM
       'border-color': '#94784A'}},
     {selector: 'edge', style: {'width': 1, 'line-color': '#C3C9D1', 'target-arrow-color': '#C3C9D1',
       'target-arrow-shape': 'triangle', 'arrow-scale': 0.7, 'curve-style': 'bezier'}},
+    {selector: 'edge[kind="hasTool"]', style: {'line-color': '#0F4C5C', 'target-arrow-color': '#0F4C5C',
+      'width': 1.8, 'label': 'hasTool', 'font-size': 8, 'color': '#0F4C5C', 'text-background-color': '#FFFFFF',
+      'text-background-opacity': 1, 'text-background-padding': 1, 'curve-style': 'bezier'}},
     {selector: 'edge[kind="sameAs"]', style: {'line-style': 'dashed', 'line-color': '#0F4C5C',
       'target-arrow-color': '#0F4C5C', 'width': 1.4}},
     {selector: '.faded', style: {'opacity': 0.15}},
@@ -741,7 +757,8 @@ def kg_extraction_section(summary, files, ns):
                 'untuk melihat isinya dan node yang terhubung.</p>', unsafe_allow_html=True)
     sources = st.pills("Source", list(SRC_GRAPHS), selection_mode="multi", default=list(SRC_GRAPHS),
                        key=f"kgsrc-{ns}", label_visibility="collapsed") or []
-    nodes, edges = extraction_graph(rows, actions, summary["linking"], summary["_agent_local"], set(sources))
+    has_tool = extraction_has_tool(files["kg.trig"], ns)
+    nodes, edges = extraction_graph(rows, actions, summary["linking"], summary["_agent_local"], set(sources), has_tool)
     height = 720
     page = GRAPH_HTML.replace("__ELEMENTS__", json.dumps(nodes + edges)).replace("__H__", str(height))
     components.html(page, height=height + 10)
