@@ -1,0 +1,69 @@
+agent: strands-fintech
+repo: https://github.com/strands-agents/samples
+commit: 0c1a4c460c5e3aa589bef0d544728314d9d94891
+license: Apache-2.0
+publish: true
+peran: test
+library_agent: Strands Agents
+domain: fintech lewat WhatsApp (transaksi dan pembayaran kartu kredit)
+diambil: '2026-12-07'
+transform: []
+log: belum ada, dijalankan nanti
+file:
+- source: documentation
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/README.md
+  ke: documentation/README.md
+  sha256: d3566d70a62be22fd1c44b107c64bcba0b422568c2529e6b81ad259a658a9773
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/lambda_function.py
+  ke: code/lambdas/lambda_function.py
+  sha256: 3557de8ebeeaeadd637aedae9a2c5fb00a70b2739b892e539f2311cd0f490635
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/strands_agent.py
+  ke: code/lambdas/strands_agent.py
+  sha256: fbb8d2757ed6ff95b6ea6bc8a39e1305e458cc0e85034d381d254642345475a8
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/tools/cards.py
+  ke: code/lambdas/tools/cards.py
+  sha256: d834e8be8b61c982a1688d02d5e13a89d5d1fa3c9e3cb26ff8f1c68819bfce0b
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/tools/promo.py
+  ke: code/lambdas/tools/promo.py
+  sha256: ffe3b3acf54a7cc0b83f8e9656da8364d93e1aa296327337d1e63b18dd0e2cc2
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/utils/dynamo.py
+  ke: code/lambdas/utils/dynamo.py
+  sha256: 01925038bfca6cc5e6c08840aa6382a09242f5a7e9fba71573f96ac63a8ddeac
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/utils/locales.py
+  ke: code/lambdas/utils/locales.py
+  sha256: 11bfbe36d21aad5c9b18da0ed56105cc7ee502bd17145d1f147b5ad94b830a32
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/utils/whatsapp.py
+  ke: code/lambdas/utils/whatsapp.py
+  sha256: ccc94d5cd1767f76879c6019923b5d7cebd089753667a6bd11680bbe1b93fa36
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/template.yaml
+  ke: code/template.yaml
+  sha256: 0748fe6fd4ad5677c67bc02ec4a91775db721a1134ac8dec8af5345acb44db9b
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/requirements.txt
+  ke: code/requirements.txt
+  sha256: 3a22bd15f9a684540a21a2dc314353a86cf677ad0598e3324a1b3d2c2dc4bb11
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/destroy.sh
+  ke: code/destroy.sh
+  sha256: c4ab669ce4f0a0c307b4fe846844cf2f8dac336a33e19ed9039dacb3d0fa0770
+- source: code
+  dari: python/04-industry-use-cases/finance/whatsapp-fintech/pack_and_deploy.sh
+  ke: code/pack_and_deploy.sh
+  sha256: e2ef53ff4cfe10b424d3e948a16c8586c5e5ed473a8af9735dc8e58b4d093bf2
+- source: lisensi
+  dari: LICENSE
+  ke: LICENSE
+  sha256: 88046bf22d5b4f4b8cc85079ae6aae5424a3a1999db952ed152828ff325b2c6d
+- source: lisensi
+  dari: NOTICE
+  ke: NOTICE
+  sha256: 3b921bdc93d93a9db034684b0b3154f1d4bab94b275be2fe37ccbf6d7f285b66
+dilewati: []

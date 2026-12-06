@@ -1,0 +1,141 @@
+agent: email-assistant
+repo: https://github.com/langchain-ai/agents-from-scratch
+commit: 603fc7a4ac6119004f43894395e504a1fefcc6c0
+license: MIT
+publish: true
+peran: test
+library_agent: LangGraph
+domain: asisten email dan kalender
+diambil: '2026-12-07'
+transform: []
+log: belum ada, dijalankan nanti
+file:
+- source: documentation
+  dari: README.md
+  ke: documentation/README.md
+  sha256: 57be5aa66a6e90dbbfc1ba790b68193016b48146bc9af86b416fbc782a1a8d95
+- source: documentation
+  dari: src/email_assistant/tools/gmail/README.md
+  ke: documentation/gmail-setup.md
+  sha256: 650e7644c74f30ea3bee7c0b1e6f5a3f2703394b7009ec7de8aa8ccc74d4cd07
+- source: code
+  dari: src/email_assistant/__init__.py
+  ke: code/src/email_assistant/__init__.py
+  sha256: f5efcadb7997ba8b6ca6beff5736bac673ec74e183fd36e83c81accd3fe98e11
+- source: code
+  dari: src/email_assistant/configuration.py
+  ke: code/src/email_assistant/configuration.py
+  sha256: 945f5b775a968edadc2a2045eb45feb7c06a7415658b2bcfa7b59e96efce3ceb
+- source: code
+  dari: src/email_assistant/cron.py
+  ke: code/src/email_assistant/cron.py
+  sha256: 7daf215cf2fd8648915ac6db67cd33d5c598039eb125173900f6aac9656bcd64
+- source: code
+  dari: src/email_assistant/email_assistant.py
+  ke: code/src/email_assistant/email_assistant.py
+  sha256: 49cc4eb92e9ccbb1ee8c28a42abd55245463a6bedde86c0b19dc8bba563da7f7
+- source: code
+  dari: src/email_assistant/email_assistant_hitl.py
+  ke: code/src/email_assistant/email_assistant_hitl.py
+  sha256: edb22d0982d1580e1fca314eb35a44160d0d1d06e5f66c6e2c281cd5662792e7
+- source: code
+  dari: src/email_assistant/email_assistant_hitl_memory.py
+  ke: code/src/email_assistant/email_assistant_hitl_memory.py
+  sha256: 3cb16f92b645151f3df7fe695d1b553fe759a3795e58008e1ce62189efc23829
+- source: code
+  dari: src/email_assistant/email_assistant_hitl_memory_gmail.py
+  ke: code/src/email_assistant/email_assistant_hitl_memory_gmail.py
+  sha256: 893cb65d21073a89085a509a42d428159481a38f821fc7fe754134221df46076
+- source: code
+  dari: src/email_assistant/eval/__init__.py
+  ke: code/src/email_assistant/eval/__init__.py
+  sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- source: code
+  dari: src/email_assistant/eval/email_dataset.py
+  ke: code/src/email_assistant/eval/email_dataset.py
+  sha256: 8cf92c82531276cccfb7ef1c08c2f90566ebde6f9807fdfae567cfeef0c5331e
+- source: code
+  dari: src/email_assistant/eval/evaluate_triage.py
+  ke: code/src/email_assistant/eval/evaluate_triage.py
+  sha256: 2a68e7d1a10e6cbc4810c91a9f51cc87463f058624e2a8638371b1a1fd27bf36
+- source: code
+  dari: src/email_assistant/eval/prompts.py
+  ke: code/src/email_assistant/eval/prompts.py
+  sha256: ce421e0220374ce8cd75efd856829b6a561fdce7e8e5ca2b143769d581d057f0
+- source: code
+  dari: src/email_assistant/langgraph_101.py
+  ke: code/src/email_assistant/langgraph_101.py
+  sha256: 936d0db0f9d2371ba3e66d99e87ccb937a36f451a7840ab191a173b9e37b9a84
+- source: code
+  dari: src/email_assistant/prompts.py
+  ke: code/src/email_assistant/prompts.py
+  sha256: 85b5ea3789d54cfa57a14d1d55388efa64f5e307ddc4f6c2c6922904d70dc6b8
+- source: code
+  dari: src/email_assistant/schemas.py
+  ke: code/src/email_assistant/schemas.py
+  sha256: e97f66d4ebefbd539afd1d002d53c6619c41e1512a5e5e33c278a890cf8b9bea
+- source: code
+  dari: src/email_assistant/tools/__init__.py
+  ke: code/src/email_assistant/tools/__init__.py
+  sha256: 80a8804c00477caa5597cf53f978836fd6412e3c6f4e2d0e585ee35eaac42025
+- source: code
+  dari: src/email_assistant/tools/base.py
+  ke: code/src/email_assistant/tools/base.py
+  sha256: 1dfaa81ccf879f15ea87b757c1cbbdeb05e26ea269684ef37083400b95beb115
+- source: code
+  dari: src/email_assistant/tools/default/__init__.py
+  ke: code/src/email_assistant/tools/default/__init__.py
+  sha256: 29dc33baa05b4dce621798048d080ba6173f7350bc631c9932e3a4e37670e3fe
+- source: code
+  dari: src/email_assistant/tools/default/calendar_tools.py
+  ke: code/src/email_assistant/tools/default/calendar_tools.py
+  sha256: 2b1d0c3d24e4e02b29b54ace873ad1e0c6c20bbe22622579be89a0838595f287
+- source: code
+  dari: src/email_assistant/tools/default/email_tools.py
+  ke: code/src/email_assistant/tools/default/email_tools.py
+  sha256: c9191c7b0c9276bb649d9b85e717160ee112c941cf495e794f5ccaeb57cbe289
+- source: code
+  dari: src/email_assistant/tools/default/prompt_templates.py
+  ke: code/src/email_assistant/tools/default/prompt_templates.py
+  sha256: a81e10da54890c36d2ce9a8a53c093f666a5b1b59ba65462b9a8baf3cd997419
+- source: code
+  dari: src/email_assistant/tools/gmail/__init__.py
+  ke: code/src/email_assistant/tools/gmail/__init__.py
+  sha256: 9d14257fb7a5c08e1904f819961343c7a742f5355b662a759d74b3a073942585
+- source: code
+  dari: src/email_assistant/tools/gmail/gmail_tools.py
+  ke: code/src/email_assistant/tools/gmail/gmail_tools.py
+  sha256: b1601125d5e53b2f6c3587f4b3e59aa8606bd09b1c9ae4a88871f3d72295b96a
+- source: code
+  dari: src/email_assistant/tools/gmail/prompt_templates.py
+  ke: code/src/email_assistant/tools/gmail/prompt_templates.py
+  sha256: 0b97bbf450f9a4b0208da93a56b04cd31b8954e2af4f9b3308c9062451679212
+- source: code
+  dari: src/email_assistant/tools/gmail/run_ingest.py
+  ke: code/src/email_assistant/tools/gmail/run_ingest.py
+  sha256: f45e81238fa505d72c8282b1517c4effc19bda37b9bfe03379368d9d7c7b8339
+- source: code
+  dari: src/email_assistant/tools/gmail/setup_cron.py
+  ke: code/src/email_assistant/tools/gmail/setup_cron.py
+  sha256: 5edf1c2addd9f41650366297ee54e54db506db746db551fbd8c0f614f860e19b
+- source: code
+  dari: src/email_assistant/tools/gmail/setup_gmail.py
+  ke: code/src/email_assistant/tools/gmail/setup_gmail.py
+  sha256: f4022f21b502beabe2562a138dd7401e2da2b20fefc42efe67e717273729e376
+- source: code
+  dari: src/email_assistant/utils.py
+  ke: code/src/email_assistant/utils.py
+  sha256: 1691bcf36638d75060d6d8c21b20fc8e60b3fa37978fbdd149d2fd59ab49174d
+- source: code
+  dari: langgraph.json
+  ke: code/langgraph.json
+  sha256: aa36325756735bdc244cb85f9c5c94d5358bd351129701bb15199f4fff91fd31
+- source: code
+  dari: pyproject.toml
+  ke: code/pyproject.toml
+  sha256: 048246389715826130d2e8f84f20e6169c7d68830aead0e9ff97b87b42ec4754
+- source: lisensi
+  dari: LICENSE
+  ke: LICENSE
+  sha256: 2950010d75712f45b995cdb36b919d1e4b4b2a38ee6f26bae4ca815a6b07737b
+dilewati: []

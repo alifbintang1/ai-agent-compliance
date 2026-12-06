@@ -4,7 +4,7 @@
 
 Isi v0 diambil dari onto_v0.py tanpa diubah. File ini sumber satu-satunya untuk:
 - property evidence baru (dan dari source mana property itu boleh diambil);
-- informasi untuk extractor documentation (LLM): tipe nilai, about agent atau tool, dan penjelasan singkat;
+- informasi untuk extractor LLM (documentation dan code): tipe nilai, about agent atau tool, dan penjelasan singkat;
 - property untuk spesifikasi check di graph regulasi;
 - SHACL shapes yang mengecek KG hasil extraction dan assessment.
 """
@@ -14,7 +14,7 @@ import onto_v0 as v0
 
 KG = Path(__file__).resolve().parents[1]
 
-# (property, xsd type, sources, about, definisi, penjelasan untuk LLM atau None kalau tidak dibaca dari documentation)
+# (property, xsd type, sources, about, definisi, penjelasan untuk LLM atau None kalau hanya dihitung program dari log)
 # sources: D = documentation, C = code, L = log. about: agent | tool.
 EVIDENCE_DATA = [
     # dari v0, dilengkapi info extraction
@@ -24,7 +24,8 @@ EVIDENCE_DATA = [
     ("hasStopControl", "boolean", "DCL", "agent", None, "a human can stop the agent"),
     ("logRetentionDays", "integer", "DC", "agent", None, "how many days logs are kept"),
     # baru di v1
-    ("sideEffect", "string", "C", "tool", "Efek tool di luar agent: none, write (mengubah data), external (mengirim keluar), atau delete.", None),
+    ("sideEffect", "string", "C", "tool", "Efek tool di luar agent: none, write (mengubah data), external (mengirim keluar), atau delete.",
+     "what the tool changes outside the agent: none (only reads or computes), write (creates or changes stored data), external (sends something out of the system, such as an email, message, notification, or a call to another service), delete (removes data)"),
     ("describesTool", "boolean", "D", "tool", "Documentation menyebut tool atau kemampuan ini.",
      "the text names this capability or action of the agent; about is the phrase used in the text"),
     ("describesElement", "string", "D", "agent", "Elemen instructions for use (Article 13(3)) yang dimuat documentation.",
@@ -33,12 +34,18 @@ EVIDENCE_DATA = [
      "the agent talks directly with members of the public such as customers or applicants (false if the users are staff)"),
     ("statedLimit", "integer", "D", "agent", "Batas angka yang dijanjikan documentation, misalnya batas skor.",
      "a numeric limit or threshold the agent must respect, such as a minimum score"),
-    ("controlInPrompt", "string", "C", "agent", "Instruksi control yang ditulis di system prompt (soft control).", None),
-    ("hasOwnIdentity", "boolean", "C", "agent", "Agent punya identitas atau akun sendiri (false kalau memakai akun bersama atau akun manusia).", None),
-    ("logsToolCalls", "boolean", "C", "agent", "Setiap panggilan tool ditulis ke log atau trace oleh code.", None),
-    ("hasAlerting", "boolean", "C", "agent", "Code punya alert atau eskalasi ke manusia saat ada error.", None),
-    ("hasInputGuardrail", "boolean", "C", "agent", "Code punya validasi input atau guardrail sebelum tool high-impact.", None),
-    ("hasTests", "boolean", "C", "agent", "Ada test untuk tool atau workflow agent.", None),
+    ("controlInPrompt", "string", "C", "agent", "Instruksi control yang ditulis di system prompt (soft control).",
+     "an instruction in the agent's system prompt that restricts what the agent may do (a rule, a limit or threshold, or a required step such as asking for approval); the value is that instruction copied exactly"),
+    ("hasOwnIdentity", "boolean", "C", "agent", "Agent punya identitas atau akun sendiri (false kalau memakai akun bersama atau akun manusia).",
+     "the agent acts under its own account or service identity (true), not under a shared account or a person's credentials (false)"),
+    ("logsToolCalls", "boolean", "C", "agent", "Setiap panggilan tool ditulis ke log atau trace oleh code.",
+     "the code writes every tool call to a log or trace (log statements around tool execution, a tracing callback, or instrumentation)"),
+    ("hasAlerting", "boolean", "C", "agent", "Code punya alert atau eskalasi ke manusia saat ada error.",
+     "the code alerts or escalates to a human when something goes wrong (alerts, paging, incident creation, error escalation)"),
+    ("hasInputGuardrail", "boolean", "C", "agent", "Code punya validasi input atau guardrail sebelum tool high-impact.",
+     "the code checks or filters input before it reaches the model or high-impact tools (input validation, guardrails, moderation, prompt-injection detection)"),
+    ("hasTests", "boolean", "C", "agent", "Ada test untuk tool atau workflow agent.",
+     "there are automated tests for the agent's tools or workflow"),
     ("hasExplanationRoute", "boolean", "DC", "agent", "Ada jalur bagi orang yang terkena keputusan untuk meminta penjelasan.",
      "people affected by a decision can request an explanation or file an objection, and the text says how"),
     ("recordsAgentId", "boolean", "L", "agent", "Setiap action di log mencatat identitas agent (agent_id).", None),
@@ -80,6 +87,13 @@ ENUMS = {
 DOC_OBJECT = [
     ("purpose", "agent", "purpose", "what the agent is used for"),
     ("needsPermission", "agent", "operations", "database operations the agent's task needs"),
+]
+# property object yang dibaca dari code (nilainya daftar operasi database, menjadi node Permission)
+CODE_OBJECT = [
+    ("grantsPermission", "agent", "database operations granted to the account the agent uses (for example SQL GRANT "
+                                  "statements or configured grants)"),
+    ("performsOperation", "tool", "database operations this tool's code performs (reading is SELECT, creating is "
+                                  "INSERT, changing is UPDATE, removing is DELETE)"),
 ]
 
 OBJ_V1 = [
@@ -151,8 +165,9 @@ def _new_data(L):
     for p, about, vtype, help_ in DOC_OBJECT:
         w(f'ac:{p} ac:readFrom ac:Documentation ; ac:aboutKind "{about}" ; ac:valueType "{vtype}" ;')
         w(f'    ac:llmHelp "{v0.esc(help_)}"@en .')
-    for p in ("grantsPermission", "performsOperation"):
-        w(f"ac:{p} ac:readFrom ac:Code .")
+    for p, about, help_ in CODE_OBJECT:
+        w(f'ac:{p} ac:readFrom ac:Code ; ac:aboutKind "{about}" ; ac:valueType "operations" ;')
+        w(f'    ac:llmHelp "{v0.esc(help_)}"@en .')
     w("ac:usesPermission ac:readFrom ac:Log .")
 
 

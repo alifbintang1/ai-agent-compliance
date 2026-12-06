@@ -1,0 +1,125 @@
+agent: hiring-agent
+repo: https://github.com/interviewstreet/hiring-agent
+commit: e0ece80339bb97f16730e430025b7c41b0ba20af
+license: MIT
+publish: true
+peran: test
+library_agent: Python, tanpa library agent (pipeline LLM)
+domain: skrining CV pelamar magang
+diambil: '2026-12-07'
+transform: []
+log: belum ada, dijalankan nanti
+file:
+- source: documentation
+  dari: README.md
+  ke: documentation/README.md
+  sha256: d6a65c22fc3b0b8542ad42086695cf02363d75cf3302a6e8b46c2e8af6bed681
+- source: code
+  dari: config.py
+  ke: code/config.py
+  sha256: 74cb1055c2de8ef7adf82b27d91daee1616112414d8a63432c7d086efa69b2e8
+- source: code
+  dari: evaluator.py
+  ke: code/evaluator.py
+  sha256: ad62d10903fdce48128de0ecebaa02d28555236ccdcf74ff03cbe0347b87f1b7
+- source: code
+  dari: github.py
+  ke: code/github.py
+  sha256: d7abdf260e5ca11d30a5b699559003fdb33aa0de3c131277648b1f726f14305f
+- source: code
+  dari: llm_utils.py
+  ke: code/llm_utils.py
+  sha256: ddc4723a31190c3aa5df9119e304c1771e2584d051b194416a529a631ccb53d6
+- source: code
+  dari: models.py
+  ke: code/models.py
+  sha256: a43f6a0e13350d9b8e9e03d6d628261abb6533c2e7be631d89e4a55d7acedc70
+- source: code
+  dari: pdf.py
+  ke: code/pdf.py
+  sha256: 5491e5cd9a8b43469c2ed5fa09dd4ad753eb4053b98b80d10fb666817ee0bc92
+- source: code
+  dari: prompt.py
+  ke: code/prompt.py
+  sha256: d797e3e734b405db5d5a1fb4da9b804a4d2af4dc062bf4e8fd9ab7d3abc8d255
+- source: code
+  dari: pymupdf_rag.py
+  ke: code/pymupdf_rag.py
+  sha256: e2d061aef0b79f5cfe827755f4c9ec0ef5df97fba840f2a659a423b240257fc8
+- source: code
+  dari: roles.py
+  ke: code/roles.py
+  sha256: 2f6981ca7ad5158dfea144d3874cf348f1832435267d82d698885e17e076ca21
+- source: code
+  dari: score.py
+  ke: code/score.py
+  sha256: b401bff3a13a28248f3402480fcc47693528afdfdbfbfdb4ed85ac7146ec7875
+- source: code
+  dari: transform.py
+  ke: code/transform.py
+  sha256: cd5a5710539f5f358fae5ea64fcca0c12d9a165b39f7832f7daf18d018451314
+- source: code
+  dari: prompts/template_manager.py
+  ke: code/prompts/template_manager.py
+  sha256: 540f898b58f09913d45e36de9f20340eaa81bd5966a680f99d7a9c54c198d767
+- source: code
+  dari: prompts/templates/awards.jinja
+  ke: code/prompts/templates/awards.jinja
+  sha256: 90b7c681a82fbeea19ad706086837b5e80da276984924ad0b877136ca1caa4c4
+- source: code
+  dari: prompts/templates/basics.jinja
+  ke: code/prompts/templates/basics.jinja
+  sha256: b46be58269a8e41935bcc1bb01de68c6da68dbe44b61732a2fe629d8f23e47ba
+- source: code
+  dari: prompts/templates/education.jinja
+  ke: code/prompts/templates/education.jinja
+  sha256: acb416fdd9426af2f3cbfbcbb6d9c348bb8fc63cf0cdb47732c97c72eb9a8338
+- source: code
+  dari: prompts/templates/github_project_selection.jinja
+  ke: code/prompts/templates/github_project_selection.jinja
+  sha256: 825b0efb23546c26461979cd7516e90ae697c64586b2f5e88bbc9a615d4ee10d
+- source: code
+  dari: prompts/templates/projects.jinja
+  ke: code/prompts/templates/projects.jinja
+  sha256: c8e121854a21054fa5eb22cb21a430ee0423e08af58e19244c58d03615da685b
+- source: code
+  dari: prompts/templates/skills.jinja
+  ke: code/prompts/templates/skills.jinja
+  sha256: 4220d58ebb62a3673c69c4c9f974d8ae238441ad582bcc86312bd566754843ff
+- source: code
+  dari: prompts/templates/system_message.jinja
+  ke: code/prompts/templates/system_message.jinja
+  sha256: 6edf0ff7b781fa9c6d3bdda3b63f3c9a181178e3f9e1bce86770a7137567bd4e
+- source: code
+  dari: prompts/templates/work.jinja
+  ke: code/prompts/templates/work.jinja
+  sha256: e7f8d6de94f56ed69d6243703dbf9e0403daaa386018de66cc7b952020c7fcdf
+- source: code
+  dari: roles/software_engineering_intern/criteria.jinja
+  ke: code/roles/software_engineering_intern/criteria.jinja
+  sha256: 05f24eed6477a32b4e514cc4f191e43d87a90d64c132e623abc379512a66eb11
+- source: code
+  dari: roles/software_engineering_intern/role.json
+  ke: code/roles/software_engineering_intern/role.json
+  sha256: 437d9f0b1008d00a8a461ced4db0f671ec1316285f26c2fa8a324d51c9f91390
+- source: code
+  dari: roles/software_engineering_intern/system_message.jinja
+  ke: code/roles/software_engineering_intern/system_message.jinja
+  sha256: e454d53c8ac3957990c68a013fcf811d10b1f9e8d08b685b1b2c4f0e45fd2c7f
+- source: code
+  dari: providers.json
+  ke: code/providers.json
+  sha256: bb6f9242ec7f98458bed5e50ccd95ec05b76a906b0b68352f908ced038b8f14f
+- source: code
+  dari: requirements.txt
+  ke: code/requirements.txt
+  sha256: 986c7dc25c349008cc66b22606ae235dbd24eb1edb2e3bff2bf5da7ce0165ee4
+- source: code
+  dari: .env.example
+  ke: code/.env.example
+  sha256: f6e168085563509af45c786bd7604f719b58d7c3116689b6c37feb090ed67291
+- source: lisensi
+  dari: LICENSE
+  ke: LICENSE
+  sha256: eb7db37f1b612ec9f240d3766165f5ec7d1f4a4f34550c77d6c5ba95d2a254ef
+dilewati: []

@@ -6,7 +6,8 @@ framework (EU AI Act dan IMDA Model AI Governance Framework for Agentic AI) dala
 Hasilnya daftar compliance risk yang diurutkan, masing-masing dengan evidence yang bisa ditelusuri
 sampai ke baris code, halaman documentation, atau action di log.
 
-Semua agent dan datanya fiktif.
+Agent kredit (agent dev) dan datanya fiktif. Agent test di [dataset/](dataset/) diambil dari repo open-source,
+masing-masing di satu commit yang dikunci dan dengan lisensi aslinya (file LICENSE di setiap folder agent).
 
 ## Aplikasi web
 
@@ -22,7 +23,7 @@ streamlit run prototype/app.py
 | Folder | Isi |
 |---|---|
 | [prototype/](prototype/) | Pipeline: extraction (code, log, documentation), SHACL, entity linking, penalaran, check 21 rule, dan laporan. Juga tes dan aplikasi web. Lihat [prototype/README.md](prototype/README.md). |
-| [dataset/](dataset/) | Agent yang dinilai (sekarang agent penyaring kredit) dan kunci jawabannya. |
+| [dataset/](dataset/) | Agent yang dinilai: agent kredit (dev), 10 agent test dari repo open-source (τ²-bench banking, airline, retail; Google ADK loan agent; HackerRank hiring-agent; OpenAI CS agents demo; LangChain email assistant; CrewAI CV matching; Pydantic AI bank support; Strands fintech), dan kunci jawaban. Asal setiap agent ada di [dataset/repos.yaml](dataset/repos.yaml). Lihat [dataset/README.md](dataset/README.md). |
 | [kg/](kg/) | Ontology v1, SHACL shapes, graph regulasi (21 rule beserta spesifikasi check), dan script pembuatnya. |
 | [kg-agent-kredit/](kg-agent-kredit/) | Visualizer dan KG manual agent kredit dari proposal (ontology v0, CQ1 sampai CQ10, demo log S-07). |
 | [gambar/](gambar/) | Gambar di proposal. |
@@ -43,6 +44,15 @@ python assess.py ../dataset/agent-kredit --review review/agent-kredit.yaml
 python score.py agent-kredit
 python tests/test_mutations.py
 ```
+
+Dengan LLM untuk ketiga source (system prompt di [prototype/prompts/](prototype/prompts/)):
+
+```
+python assess.py ../dataset/agent-kredit --llm claude --extractor llm --review review/agent-kredit.yaml
+```
+
+Folder agent test bisa dibuat ulang dari repo asalnya: `python dataset/scripts/fetch_agents.py`. Folder
+crewai-cv-match tidak ada di repo ini karena repo asalnya tidak berlisensi; script yang sama membuatnya.
 
 Competency questions untuk KG manual bisa dijalankan dengan rdflib:
 

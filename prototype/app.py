@@ -137,7 +137,8 @@ def agents():
             with open(path, encoding="utf-8") as f:
                 for row in csv.DictReader(f):
                     folder = path.parent / row["folder"]
-                    if folder.exists():
+                    # Hanya agent dev. Agent test baru boleh dinilai setelah prototype dibekukan.
+                    if folder.exists() and row.get("peran", "dev") in ("dev", ""):
                         out[row["folder"]] = {**row, "path": folder}
     return out
 

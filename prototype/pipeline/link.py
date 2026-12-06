@@ -4,6 +4,10 @@ Documentation menyebut tool dengan bahasa biasa ("rekomendasi penolakan"), code 
 (reject_application). Nama di documentation dicocokkan dengan nama dan deskripsi tool di code
 memakai kata dasar bahasa Indonesia. Kata yang muncul di banyak tool (misalnya "pengajuan")
 diberi bobot kecil. Tool dipilih kalau skornya tertinggi dan tidak seri.
+
+Versi LLM (dipakai kalau extractor = llm): LLM membandingkan arti nama di documentation dengan nama dan
+deskripsi tool, untuk bahasa apa pun. System prompt: prompts/linking.md. Tool yang dipilih LLM harus ada di
+daftar tool dari code.
 """
 import re
 
@@ -56,13 +60,41 @@ def match(mention, tools):
     return tool, round(best / max(len(content), 1), 2), {"skor": scores, "cocok": matched[tool]}
 
 
-def link(ctx):
+SCHEMA = {"type": "object", "required": ["links"],
+          "properties": {"links": {"type": "array", "items": {
+              "type": "object", "required": ["mention", "tool", "confidence", "reason"],
+              "properties": {"mention": {"type": "string"}, "tool": {"type": "string"},
+                             "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                             "reason": {"type": "string"}}}}}}
+
+
+def llm_match(llm, mentions, tools):
+    """{mention: (tool atau None, confidence, [alasan])} untuk semua nama sekaligus."""
+    prompt = "\n".join(["Mentions:"] + [f"- {m}" for m in mentions] + ["", "Tools:"]
+                        + [f"- {name}: {desc or '(no description)'}" for name, desc in tools.items()])
+    data = llm.complete("linking", prompt, SCHEMA) or {"links": []}
+    out = {}
+    for x in data.get("links", []):
+        tool = x.get("tool") or None
+        if x.get("mention") in mentions and (tool is None or tool in tools):
+            out[x["mention"]] = (tool, round(float(x.get("confidence", 0)), 2) if tool else 0.0,
+                                 [x.get("reason", "")] if tool else [])
+    return out
+
+
+def link(ctx, llm=None):
     g = ctx.graph("linking")
     tools = {name: info["description"] for name, info in ctx.notes.get("tools", {}).items()}
+    mentions = ctx.notes.get("mentions", {})
+    pending = sorted({m for m in mentions.values() if m not in tools})
+    by_llm = llm_match(llm, pending, tools) if llm is not None and pending and tools else {}
     results = []
-    for iri, mention in ctx.notes.get("mentions", {}).items():
+    for iri, mention in mentions.items():
         if mention in tools:  # nama sama persis dengan tool di code
             tool, conf, detail = mention, 1.0, {}
+        elif llm is not None:
+            tool, conf, reasons = by_llm.get(mention, (None, 0.0, []))
+            detail = {"cocok": reasons}
         else:
             tool, conf, detail = match(mention, tools)
         if tool:

@@ -1,6 +1,7 @@
 """Versi awal script penilaian (langkah 14): hasil prototype dibandingkan dengan kunci jawaban.
 
     python score.py agent-kredit
+    python score.py agent-kredit hasil/agent-kredit-llm     # hasil run dengan --extractor llm
 
 Membaca dataset/kunci/<agent>.yaml dan hasil/<agent>/ (kg.trig dan ringkasan.json), lalu menghitung:
 - precision, recall, dan F1 evidence per source (RQ2);
@@ -138,7 +139,7 @@ def fmt(t):
 def main():
     agent = sys.argv[1] if len(sys.argv) > 1 else "agent-kredit"
     key = yaml.safe_load((ROOT / "dataset" / "kunci" / f"{agent}.yaml").read_text(encoding="utf-8"))
-    out = Path(__file__).parent / "hasil" / agent
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).parent / "hasil" / agent  # misalnya hasil/agent-kredit-llm
     summary = json.loads((out / "ringkasan.json").read_text(encoding="utf-8"))
     ds = Dataset(default_union=True)
     ds.parse(str(out / "kg.trig"), format="trig")

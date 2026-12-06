@@ -1,0 +1,65 @@
+agent: openai-cs
+repo: https://github.com/openai/openai-cs-agents-demo
+commit: bd7bfca0f5abf50529370814c3e7c88542011925
+license: MIT
+publish: true
+peran: test
+library_agent: OpenAI Agents SDK (Python)
+domain: layanan pelanggan maskapai
+diambil: '2026-12-07'
+transform: []
+log: belum ada, dijalankan nanti
+file:
+- source: documentation
+  dari: README.md
+  ke: documentation/README.md
+  sha256: c53389b7a3624eb349798b1bb86cc6a6d17ff73aedda7acc1507b0b7f9550a40
+- source: code
+  dari: python-backend/__init__.py
+  ke: code/__init__.py
+  sha256: db07fd3940d42b26870daeb697694279da2da3ed3df71f42c0c098176c36dce8
+- source: code
+  dari: python-backend/airline/__init__.py
+  ke: code/airline/__init__.py
+  sha256: 7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6
+- source: code
+  dari: python-backend/airline/agents.py
+  ke: code/airline/agents.py
+  sha256: eade297ddaab381924f5d2cb3ed1328077a448ed584a3667e18cce9b24d4b8db
+- source: code
+  dari: python-backend/airline/context.py
+  ke: code/airline/context.py
+  sha256: 95fb3955115eaac72d86cc558768036d92877bab118e1d38b3fcc47bc332a646
+- source: code
+  dari: python-backend/airline/demo_data.py
+  ke: code/airline/demo_data.py
+  sha256: bb9e66d754bc3e0c24659e1f318e4958fa4339e4ecb606c66c8e4db0b44d1b55
+- source: code
+  dari: python-backend/airline/guardrails.py
+  ke: code/airline/guardrails.py
+  sha256: 9033891ec553c6a6cadb366b98011b5a01068b42621bc475e532b5509822602e
+- source: code
+  dari: python-backend/airline/tools.py
+  ke: code/airline/tools.py
+  sha256: 73d535c106701c29f2a6c63298309ab929a19a2f17989693eca2f7e703c14bdc
+- source: code
+  dari: python-backend/main.py
+  ke: code/main.py
+  sha256: bc78fea0622cdd2e15de441a53b084429c8fc2dbef2766bae8c7d19f739cf88d
+- source: code
+  dari: python-backend/memory_store.py
+  ke: code/memory_store.py
+  sha256: 607ddd6fb63a3df695a76530cabc6ee6c8393ba7e7020521224a23164d62a93b
+- source: code
+  dari: python-backend/requirements.txt
+  ke: code/requirements.txt
+  sha256: f250329b4d73965f9d8d20719dc53ac502278791724e2e32891f0eee4ad73234
+- source: code
+  dari: python-backend/server.py
+  ke: code/server.py
+  sha256: 3793d09ab79ec93892f877416c0914a3e07a5db774407932957f2dcd1ba4a84d
+- source: lisensi
+  dari: LICENSE
+  ke: LICENSE
+  sha256: c24bcca625b7b63627e672424f6828657d6f0cb33390110faa98c90ebf15998e
+dilewati: []

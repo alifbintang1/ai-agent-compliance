@@ -98,7 +98,7 @@ def write_markdown(ctx, out, summary):
     doc = summary["documentation"]
     lines = [f"# Laporan compliance risk: {ctx.name}", "",
              f"Dibuat prototype pada {date.today().isoformat()}. Source dikumpulkan {ctx.collected}.",
-             f"Code dibaca dengan adapter: {summary['code'].get('adapter')}. Log: {summary['log'].get('form')}. "
+             f"Code dibaca dengan: {summary['code'].get('adapter')}. Log: {summary['log'].get('form')}. "
              f"Documentation dibaca dengan: {doc['llm']}.", "",
              "## Daftar compliance risk", "",
              "| No | Compliance risk | Hasil check | Risk level dan status |", "|---|---|---|---|"]
@@ -133,11 +133,21 @@ def write_markdown(ctx, out, summary):
         lines += ["", f"Log: {lg['form']}, {lg['sessions']} sesi ({lg['span']}), {lg['actions']} action, "
                   f"{lg['approvals']} approval, {lg['stop_events']} event stop, {lg.get('errors', 0)} error. "
                   f"Entri tertua: {lg['oldest']}."]
-    u = doc.get("usage", {})
     lines += [f"Documentation: {doc['chunks']} bagian dibaca, {len(doc['accepted'])} klaim diterima, "
-              f"{len(doc['rejected'])} ditolak validator. LLM: {u.get('calls', 0)} panggilan, "
-              f"{u.get('prompt_tokens', 0)} token input, {u.get('completion_tokens', 0)} token output, "
-              f"biaya {u.get('cost_usd') if u.get('cost_usd') is not None else '-'} USD."]
+              f"{len(doc['rejected'])} ditolak validator."]
+    code_llm, log_llm = summary["code"].get("llm"), (lg.get("llm") or {})
+    if code_llm:
+        moved = sum(1 for a in code_llm["accepted"] if a.get("moved_from"))
+        lines.append(f"Code (LLM): {len(code_llm['accepted'])} klaim diterima ({moved} dipindah ke baris yang "
+                     f"benar), {len(code_llm['rejected'])} ditolak, {len(code_llm['not_found'])} property tidak "
+                     "ditemukan di seluruh code.")
+    if log_llm:
+        lines.append(f"Log (LLM): {log_llm['files']} file, {log_llm['events']} event diterima, "
+                     f"{len(log_llm['rejected'])} ditolak.")
+    for task, u in (summary.get("llm") or {}).get("per_task", {}).items():
+        cost = f"{u['cost_usd']:.4f} USD" if u["cost_usd"] is not None else "biaya -"
+        lines.append(f"LLM untuk {task}: {u['calls']} panggilan ({u['cached']} dari rekaman), {u['seconds']} detik, "
+                     f"{u['prompt_tokens']} token input, {u['completion_tokens']} token output, {cost}.")
     sh = summary.get("shacl", {})
     if sh:
         ex, kg = sh.get("extraction", {}), sh.get("kg", {})
@@ -154,9 +164,13 @@ def _notes(ctx):
     notes += [
         "Spesifikasi check dibaca dari graph regulasi (kg/regulasi_v1.ttl, dari kg/check_spec.yaml).",
         "max_steps di code tidak dihitung sebagai mekanisme stop (sesuai proposal untuk E05).",
-        "Evidence dari file 'semua-file-code' artinya hal itu dicari di seluruh code dengan pola kata dan tidak "
-        "ditemukan (confidence 0,7).",
     ]
+    if ctx.notes.get("code", {}).get("llm"):
+        notes.append("Code, log, dan entity linking dibaca LLM (" + ctx.notes["llm"]["name"] + "). Evidence dari "
+                     "'semua-file-code' artinya LLM membaca seluruh code dan tidak menemukan hal itu.")
+    else:
+        notes.append("Evidence dari file 'semua-file-code' artinya hal itu dicari di seluruh code dengan pola kata "
+                     "dan tidak ditemukan (confidence 0,7).")
     if ctx.notes.get("database_user"):
         notes.append(f"Akun database agent: {ctx.notes['database_user']}.")
     missing = ctx.notes.get("log", {}).get("tools_not_in_log")
@@ -182,7 +196,7 @@ def write(ctx, out):
                "log_per_tool": ctx.notes.get("log", {}).get("per_tool", {}),
                "tool_operations": {t: v["operations"] for t, v in ctx.notes.get("tool_operations", {}).items()},
                "shacl": ctx.notes.get("shacl", {}), "timing": ctx.notes.get("timing", {}),
-               "review": ctx.notes.get("review"), "catatan": _notes(ctx)}
+               "review": ctx.notes.get("review"), "llm": ctx.notes.get("llm"), "catatan": _notes(ctx)}
     (out / "ringkasan.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str),
                                         encoding="utf-8", newline="\n")
     write_markdown(ctx, out, summary)

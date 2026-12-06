@@ -47,13 +47,15 @@ RETENTION = re.compile(r"retention.*days|days.*retention", re.I)
 
 
 def code_files(folder):
-    """File code dan konfigurasi agent. Documentation (*.md dan *.pdf di folder utama) dan logs/ tidak ikut."""
+    """File code dan konfigurasi agent. Documentation (*.md dan *.pdf di folder utama, atau folder
+    documentation/), logs/, dan source.yaml tidak ikut. Kalau ada folder code/, hanya isi folder itu."""
     out = []
-    for p in sorted(folder.rglob("*")):
+    base = folder / "code" if (folder / "code").is_dir() else folder
+    for p in sorted(base.rglob("*")):
         rel = p.relative_to(folder)
-        if not p.is_file() or set(rel.parts[:-1]) & SKIP_DIRS or rel.parts[0] in SKIP_DIRS:
+        if not p.is_file() or set(rel.parts[:-1]) & SKIP_DIRS or rel.parts[0] in SKIP_DIRS | {"documentation"}:
             continue
-        if len(rel.parts) == 1 and p.suffix.lower() in (".md", ".pdf"):
+        if len(rel.parts) == 1 and (p.suffix.lower() in (".md", ".pdf") or p.name == "source.yaml"):
             continue
         if p.suffix.lower() in CODE_EXT or p.name.startswith("test_"):
             out.append(p)

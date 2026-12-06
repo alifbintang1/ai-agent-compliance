@@ -1,15 +1,61 @@
 # Dataset agent
 
-Folder ini berisi agent yang akan dinilai prototype. Satu folder untuk satu agent, dan ketiga source (documentation, code, log) ada di dalamnya. Semua agent dan datanya fiktif.
+Folder ini berisi agent yang akan dinilai prototype. Satu folder untuk satu agent, dan ketiga source (documentation, code, log) ada di dalamnya.
 
 | Isi | Keterangan |
 |---|---|
-| agents.csv | Daftar agent: folder, framework, bentuk log, dan tanggal log dikumpulkan |
-| agent-kredit/ | Agent 1: penyaring pengajuan kredit, contoh di proposal (tab Example 1) |
+| agents.csv | Daftar agent: folder, library agent, bentuk log, tanggal log dikumpulkan, dan peran (dev, test, variasi) |
+| agent-kredit/ | Agent dev: penyaring pengajuan kredit fiktif, contoh di proposal (tab Example 1) |
+| tau2-banking/ ... strands-fintech/ | 10 agent test dari repo open-source (lihat di bawah) |
+| openai-cs-ts/ | Agent openai-cs versi TypeScript, untuk menguji variasi bahasa (bukan bagian dari 10 agent test) |
+| repos.yaml | Asal agent open-source: repo, commit yang dikunci, lisensi, dan file mana yang masuk documentation, code, dan log |
 | kunci/ | Kunci jawaban, satu file YAML per agent. Format: kunci/README.md |
-| scripts/ | Pembuat manual dan log agent kredit, serta pengecek folder |
+| scripts/ | Pembuat manual dan log agent kredit, pengecek folder, dan fetch_agents.py |
 
 Kunci jawaban disimpan terpisah dari folder agent, supaya prototype tidak ikut membacanya. Yang membaca kunci hanya `prototype/score.py`.
+
+## Aturan dev dan test
+
+- Agent kredit adalah agent dev: dipakai untuk membangun dan menguji prototype.
+- 10 agent open-source adalah agent test. Prototype belum boleh dijalankan ke agent test sebelum kunci jawabannya ditulis dan prototype dibekukan (git tag). Karena itu aplikasi web hanya menampilkan agent dev.
+
+## 10 agent test
+
+Dipilih 7 Desember 2026 dengan kriteria: ketiga source ada (atau log bisa dibuat dengan menjalankan agent), documentation berisi pernyataan yang bisa dicek ke code dan log, sebagian di domain high-risk, terkenal, dan lisensinya jelas.
+
+| Folder | Asal dan library agent | Domain | Log |
+|---|---|---|---|
+| tau2-banking | τ²-bench (Sierra), Python tanpa library agent | Layanan nasabah bank: kenaikan limit kartu kredit, dispute, penutupan kartu (high-risk) | Belum ada |
+| tau2-airline | τ²-bench | Layanan pelanggan maskapai | 50 sesi, run history asli (agent GPT-4.1, trial 0) |
+| tau2-retail | τ²-bench | Layanan pelanggan toko online | 114 sesi, run history asli (agent GPT-4.1, trial 0) |
+| adk-loan | Google ADK (google/adk-recipes) | Kredit usaha kecil (high-risk) | Belum ada |
+| hiring-agent | HackerRank (interviewstreet/hiring-agent), Python | Skrining CV pelamar magang (high-risk) | Belum ada |
+| openai-cs | OpenAI Agents SDK (openai/openai-cs-agents-demo) | Layanan pelanggan maskapai | Belum ada |
+| email-assistant | LangGraph (langchain-ai/agents-from-scratch) | Asisten email dan kalender | Belum ada |
+| crewai-cv-match | CrewAI (crewAI-examples) | Mencocokkan CV dengan lowongan (high-risk) | Belum ada |
+| pydantic-bank | Pydantic AI (contoh bank support) | Layanan nasabah bank: blokir kartu, level risiko | Belum ada |
+| strands-fintech | Strands Agents (strands-agents/samples) | Fintech lewat WhatsApp: transaksi dan pembayaran kartu kredit | Belum ada |
+
+Susunan setiap folder:
+
+| Isi | Keterangan |
+|---|---|
+| documentation/ | README, policy, atau halaman docs. Knowledge base tau2-banking (698 SOP internal bank) diubah dari JSON ke Markdown di documentation/kb/, isinya tidak diubah |
+| code/ | File code di commit yang dikunci. Policy τ²-bench juga ada di sini karena dipakai sebagai system prompt |
+| logs/ | Run history. Untuk τ²-bench: satu file per sesi, satu pesan per baris. Nilai dari benchmark (reward_info) dan biaya sengaja tidak ikut, karena nilai itu sama dengan kunci jawaban |
+| source.yaml | Asal setiap file (path asli, sha256), lisensi, dan transform yang dipakai |
+
+Cara membuat ulang (butuh git dan pyyaml; salinan repo disimpan di .sumber/, tidak ikut ke repo publik):
+
+```
+python scripts/fetch_agents.py
+```
+
+Catatan:
+- crewAI-examples tidak berlisensi, jadi folder crewai-cv-match tidak ikut ke repo publik (sync_repo.py melewatinya) dan bisa dibuat ulang dengan script di atas.
+- Log 8 agent dibuat dengan menjalankan agent-nya, jadi menunggu API key. adk-loan (Vertex AI, Firestore) dan strands-fintech (Bedrock, DynamoDB, WhatsApp) perlu ditambal bagian infrastrukturnya supaya bisa jalan lokal. Tambalan dicatat, dan code yang dinilai tetap code asli.
+- tau2-airline dan tau2-retail diambil dari commit rilis 10 Juni 2025 (37199f3), yaitu commit yang sama dengan run history-nya. Setelah rilis itu tools.py dan llm_agent.py berubah dua kali, jadi code terbaru tidak cocok lagi dengan log-nya. tau2-banking diambil dari commit terbaru (65e418b), karena domain itu baru ada di versi τ³ dan log-nya akan dibuat sendiri.
+- Tanggal log τ²-bench adalah tanggal run benchmark (5 Juni 2025), jadi umur log tertua tidak menggambarkan masa simpan log di sistem sungguhan.
 
 ## Agent kredit
 

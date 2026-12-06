@@ -16,7 +16,20 @@ python tests/test_llm_http.py     # tes jalur LLM sungguhan dengan server tiruan
 python tests/make_langgraph_fixture.py && python tests/test_adapters.py   # tes library agent berbeda
 ```
 
-Untuk LLM sungguhan: `python assess.py ../dataset/agent-kredit --llm openai-compatible`, dengan environment variable `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, dan (opsional, untuk menghitung biaya) `LLM_PRICE_INPUT` serta `LLM_PRICE_OUTPUT` dalam USD per 1 juta token.
+Dengan LLM untuk ketiga source (code, log, documentation) dan entity linking:
+
+```
+python assess.py ../dataset/agent-kredit --llm claude --extractor llm --review review/agent-kredit.yaml
+python compare_extractors.py hasil/agent-kredit hasil/agent-kredit-llm   # parser vs LLM
+python score.py agent-kredit hasil/agent-kredit-llm
+python tests/test_llm_extractors.py    # tes jalur LLM dengan LLM tiruan (tanpa memanggil Claude)
+```
+
+- `--llm claude`: Claude lewat Claude Code CLI (`claude -p`), dipakai selama API key belum ada. Model dari `--model` atau `LLM_MODEL` (default `claude-opus-5-5`). CLI dijalankan dengan `--safe-mode`, tanpa tool, dari folder kosong, jadi CLAUDE.md, memory, dan MCP tidak ikut dimuat.
+- `--llm openai-compatible`: API format OpenAI, dengan environment variable `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, dan (opsional, untuk menghitung biaya) `LLM_PRICE_INPUT` serta `LLM_PRICE_OUTPUT` dalam USD per 1 juta token.
+- `--extractor llm`: code, log, dan entity linking dibaca LLM. Default `parser`, dan documentation selalu dibaca LLM (atau stub).
+- Jawaban LLM direkam di `llm_cache/`. Run ulang dengan input yang sama memakai rekaman (hasil sama, tanpa biaya). `--cache-tag run2` membuat run baru (untuk mengulang eksperimen), `--no-cache` mematikan rekaman. `LLM_WORKERS` mengatur jumlah panggilan bersamaan (default 6).
+- System prompt untuk setiap task ada di `prompts/`: `documentation.md`, `code.md`, `log.md`, `linking.md`.
 
 Hasilnya ada di `hasil/<agent>/`:
 
@@ -29,11 +42,11 @@ Hasilnya ada di `hasil/<agent>/`:
 
 ## Alur
 
-1. **Extraction code** (`pipeline/extract_code.py`). Adapter per library agent (`pipeline/adapters/`) membaca tool, approval, dan konfigurasi. Sisanya sama untuk semua library (`pipeline/code_scan.py`).
-2. **Extraction log** (`pipeline/extract_log.py`). Membaca raw log, run history OpenTelemetry, atau run history Langfuse.
+1. **Extraction code** (`pipeline/extract_code.py`). Parser: adapter per library agent (`pipeline/adapters/`) membaca tool, approval, dan konfigurasi, dan sisanya sama untuk semua library (`pipeline/code_scan.py`). Versi LLM (`pipeline/extract_code_llm.py`): LLM membaca semua file code; program mengecek setiap kutipan ke baris yang ditunjuk.
+2. **Extraction log** (`pipeline/extract_log.py`). Parser: raw log, run history OpenTelemetry, atau run history Langfuse. Versi LLM (`pipeline/extract_log_llm.py`): LLM mengubah log format apa pun menjadi event, lalu program yang menghitung.
 3. **Extraction documentation** (`pipeline/extract_doc.py`). Dibaca dengan LLM (atau stub). Property yang boleh dipakai diambil dari ontology.
 4. **SHACL** (`pipeline/validate.py`). Evidence yang melanggar shape dibuang sebelum check.
-5. **Entity linking** (`pipeline/link.py`).
+5. **Entity linking** (`pipeline/link.py`). Parser: stemmer bahasa Indonesia sederhana. Versi LLM: membandingkan arti, untuk bahasa apa pun.
 6. **Penalaran** (`pipeline/reason.py`). Risk class, lalu rule yang berlaku beserta targetnya.
 7. **Check** (`pipeline/check.py`). Spesifikasi setiap rule dibaca dari graph regulasi.
 8. **Human review** (`pipeline/review.py`), lalu laporan (`pipeline/report.py`).
@@ -50,12 +63,18 @@ Ontology, graph regulasi, dan SHACL shapes dibuat di `kg/scripts/`:
 | pipeline/adapters/yaml_python.py | Adapter code: agent.yaml + fungsi Python (agent kredit) |
 | pipeline/adapters/langchain_agent.py | Adapter code: LangChain v1 / LangGraph (decorator @tool, HumanInTheLoopMiddleware, interrupt) |
 | pipeline/code_scan.py | Pemindaian code untuk semua library: operasi database per tool, logging, control di system prompt, alert, guardrail, test, jalur penjelasan, emotion recognition, GRANT SQL, retention |
+| pipeline/llm.py | Pemanggil LLM untuk semua task: Claude lewat CLI atau API format OpenAI, rekaman jawaban, dan pencatatan waktu, token, dan biaya per task |
+| pipeline/extract_code_llm.py | Extraction code versi LLM: daftar tool, klaim per property, dan property yang tidak ditemukan; kutipan dicek ke baris yang ditunjuk |
+| pipeline/extract_log_llm.py | Extraction log versi LLM: log dikirim per bagian (paling banyak 250 baris), event dicek ke barisnya, lalu dihitung program |
+| prompts/ | System prompt untuk documentation, code, log, dan entity linking (bahasa Inggris, supaya sama untuk Claude dan model lain) |
+| llm_cache/ | Rekaman jawaban LLM (satu file JSON per permintaan) |
+| compare_extractors.py | Membandingkan dua hasil run (misalnya parser vs LLM): evidence per source, action per tool, dan compliance risk |
 | pipeline/rules.py | Pembaca spesifikasi check dari graph regulasi, dan sheet Pola |
 | pipeline/check.py | Sembilan jenis check: pattern, threshold, difference, toolset, checklist, presence, consistency, control, approval_quality |
 | compare_manual.py | Tes: semua fakta KG manual (kg/agent_kredit_kg.trig) harus ada di KG prototype; CQ1–CQ10 dijalankan di keduanya |
 | score.py | Versi awal script penilaian: precision, recall, dan F1 per source dan untuk compliance risk |
 | fixtures/ | Klaim documentation pengganti LLM (stub), ditulis tangan dari isi documentation |
-| tests/ | Tes mutasi, tes LLM dengan server tiruan, dan fixture agent kredit versi LangChain + Langfuse |
+| tests/ | Tes mutasi, tes LLM dengan server tiruan, tes extractor LLM dengan LLM tiruan, dan fixture agent kredit versi LangChain + Langfuse |
 
 ## Hasil untuk agent kredit (2 Desember 2026)
 
@@ -77,6 +96,16 @@ Ontology, graph regulasi, dan SHACL shapes dibuat di `kg/scripts/`:
   - klaim dengan kutipan palsu ditolak validator;
   - token dan biaya tercatat.
 - `tests/test_adapters.py`: agent kredit versi LangChain + Langfuse menghasilkan 16 compliance risk yang sama dengan versi agent.yaml + raw log.
+
+## Hasil dengan LLM untuk semua source (7 Desember 2026)
+
+`python assess.py ../dataset/agent-kredit --llm claude --extractor llm --review review/agent-kredit.yaml`, model claude-opus-5-5 lewat Claude CLI. Waktu 4,8 menit, 48 panggilan, biaya sekitar 5,9 USD (log 5,0; documentation 0,68; code 0,15; linking 0,05).
+
+- Log: sama persis dengan parser. 5.559 baris raw log menjadi 4.116 action tanpa event yang ditolak, dan semua evidence log sama.
+- Code: 32 dari 33 evidence parser ditemukan. Beda: baris owner tidak dianggap identitas agent, tiga langkah kerja di system prompt ikut dihitung sebagai control, dan score_credit dinilai affectsPerson = true. Tiga klaim barisnya meleset 1–3 baris dan dipindah program ke baris yang benar.
+- Documentation: 33 evidence (stub 13). Dari "lalu menolak pengajuan" (deskripsi.md) Claude menyimpulkan requiresApproval = false (confidence 0,6), sehingga E03 reject_application menjadi No-No-No (High), bukan Yes-No-No (Critical).
+- Entity linking: tiga frasa tugas agent ("memproses pengajuan" dan sejenisnya) tidak cocok dengan tool mana pun, lalu ikut menjadi target check. Total 26 compliance risk (parser 16).
+- Perbaikan yang diusulkan: system prompt documentation diperketat, frasa yang tidak cocok dengan tool tidak dijadikan target, dan evidence yang bertentangan dalam satu source diselesaikan dengan confidence tertinggi.
 
 ## Batasan saat ini
 

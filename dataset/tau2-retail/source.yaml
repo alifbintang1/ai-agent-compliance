@@ -1,0 +1,63 @@
+agent: tau2-retail
+repo: https://github.com/sierra-research/tau2-bench
+commit: 37199f36924c8896f5e048360691f8476cd89ba1
+license: MIT
+publish: true
+peran: test
+library_agent: tau2-bench (Python, tanpa library agent)
+domain: layanan pelanggan toko online
+diambil: '2026-12-07'
+transform:
+- run history data/tau2/results/final/gpt-4.1-2025-04-14_retail_default_gpt-4.1-2025-04-14_4trials.json (trial 0, 114 sesi)
+  dipecah satu file per sesi, satu pesan per baris; reward_info, agent_cost, user_cost, dan biaya per pesan tidak ikut
+log:
+  sesi: 114
+  trial: 0
+  model_agent: gpt-4.1-2025-04-14
+  tanggal_terakhir: '2025-06-05'
+file:
+- source: documentation
+  dari: data/tau2/domains/retail/policy.md
+  ke: documentation/policy.md
+  sha256: 4313d3fef8acf919f555fa17fbce929cc3ed1cef2dd8f0d35ff5c8c3364de176
+- source: code
+  dari: src/tau2/domains/retail/__init__.py
+  ke: code/src/tau2/domains/retail/__init__.py
+  sha256: b3ed6c022cc89c2332bc98c4e0ebb4a96e7d692ab509d3f921468f6000014db8
+- source: code
+  dari: src/tau2/domains/retail/data_model.py
+  ke: code/src/tau2/domains/retail/data_model.py
+  sha256: 0abb14dc3bcddc10769a6b726924359c07eaf74614d3e7769e3ccb766e268806
+- source: code
+  dari: src/tau2/domains/retail/environment.py
+  ke: code/src/tau2/domains/retail/environment.py
+  sha256: bb1c9ec85bc48264145e8104c03c8a7fa735166c73a830173b0c7bc499248d63
+- source: code
+  dari: src/tau2/domains/retail/tools.py
+  ke: code/src/tau2/domains/retail/tools.py
+  sha256: b8172221b4d523a4fab66e221f937099b65dd37b4c1aa6000ee0c3103e9a98c6
+- source: code
+  dari: src/tau2/domains/retail/utils.py
+  ke: code/src/tau2/domains/retail/utils.py
+  sha256: 1be2b0d4cc0621bcf5af5c2dd42e1ba8362c5123ca0a18c779ebfb40faeee76f
+- source: code
+  dari: src/tau2/agent/__init__.py
+  ke: code/src/tau2/agent/__init__.py
+  sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- source: code
+  dari: src/tau2/agent/base.py
+  ke: code/src/tau2/agent/base.py
+  sha256: c98ab39eb75c78d38be49aee860cd1cf1ff1e5ddc71aff593c0a3d17080285ba
+- source: code
+  dari: src/tau2/agent/llm_agent.py
+  ke: code/src/tau2/agent/llm_agent.py
+  sha256: f877698c0a5950630f6b005d999ca0e5e5cd6d5f659260cfd2c8cd7dc6b3885f
+- source: code
+  dari: data/tau2/domains/retail/policy.md
+  ke: code/data/tau2/domains/retail/policy.md
+  sha256: 4313d3fef8acf919f555fa17fbce929cc3ed1cef2dd8f0d35ff5c8c3364de176
+- source: lisensi
+  dari: LICENSE
+  ke: LICENSE
+  sha256: 74741b87a33d4704c6f33e5c71742542446c984233f7a7e4905bf36f4da5a33b
+dilewati: []

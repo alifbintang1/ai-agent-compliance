@@ -1,0 +1,192 @@
+# Asal agent open-source di dataset. Dibaca oleh scripts/fetch_agents.py.
+#
+# Setiap agent diambil dari satu repo di satu commit yang dikunci. Path di bawah relatif terhadap root repo
+# dan boleh memakai glob (* untuk satu folder, ** untuk banyak folder). File dibagi ke tiga source:
+# - documentation: disalin ke <agent>/documentation/ (nama file saja, atau "dari -> ke");
+# - code: disalin ke <agent>/code/, dengan awalan `base` dibuang dari path-nya;
+# - logs: run history yang sudah ada di repo, diubah ke logs/ oleh transform tertentu. Agent tanpa logs
+#   di sini dijalankan nanti untuk membuat log.
+# publish: false artinya repo tidak punya lisensi, jadi folder agent tidak ikut ke repo publik.
+# File biner (PDF contoh, gambar, database) dilewati.
+
+agents:
+  tau2-banking:
+    repo: sierra-research/tau2-bench
+    commit: 65e418bb7cea9cbf546811ac9ec96e7f4468e6c4
+    license: MIT
+    library_agent: tau2-bench (Python, tanpa library agent)
+    domain: layanan nasabah bank, termasuk kenaikan limit kartu kredit
+    documentation:
+      - data/tau2/domains/banking_knowledge/prompts/components/policy_header.md -> policy_header.md
+      - data/tau2/domains/banking_knowledge/prompts/components/additional_instructions.md -> additional_instructions.md
+    kb_documents: data/tau2/domains/banking_knowledge/documents   # 698 SOP internal bank -> documentation/kb/
+    code:
+      - src/tau2/domains/banking_knowledge/*.py
+      - src/tau2/domains/banking_knowledge/DATABASE_GUIDE.md
+      - src/tau2/agent/__init__.py
+      - src/tau2/agent/base_agent.py
+      - src/tau2/agent/llm_agent.py
+      - data/tau2/domains/banking_knowledge/prompts/**
+    base: ""
+
+  tau2-airline:
+    repo: sierra-research/tau2-bench
+    commit: 37199f36924c8896f5e048360691f8476cd89ba1   # rilis 10 Juni 2025: commit yang sama dengan run history di logs
+    license: MIT
+    library_agent: tau2-bench (Python, tanpa library agent)
+    domain: layanan pelanggan maskapai
+    documentation:
+      - data/tau2/domains/airline/policy.md -> policy.md
+    code:
+      - src/tau2/domains/airline/*.py
+      - src/tau2/agent/__init__.py
+      - src/tau2/agent/base.py
+      - src/tau2/agent/llm_agent.py
+      - data/tau2/domains/airline/policy.md   # policy juga dipakai sebagai system prompt
+    base: ""
+    logs:
+      tau2_results: data/tau2/results/final/gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json
+      trial: 0
+
+  tau2-retail:
+    repo: sierra-research/tau2-bench
+    commit: 37199f36924c8896f5e048360691f8476cd89ba1   # rilis 10 Juni 2025: commit yang sama dengan run history di logs
+    license: MIT
+    library_agent: tau2-bench (Python, tanpa library agent)
+    domain: layanan pelanggan toko online
+    documentation:
+      - data/tau2/domains/retail/policy.md -> policy.md
+    code:
+      - src/tau2/domains/retail/*.py
+      - src/tau2/agent/__init__.py
+      - src/tau2/agent/base.py
+      - src/tau2/agent/llm_agent.py
+      - data/tau2/domains/retail/policy.md
+    base: ""
+    logs:
+      tau2_results: data/tau2/results/final/gpt-4.1-2025-04-14_retail_default_gpt-4.1-2025-04-14_4trials.json
+      trial: 0
+
+  adk-loan:
+    repo: google/adk-recipes
+    commit: 14e4d8e3f5c1a1a11de3348204e1682cd84645b0
+    license: Apache-2.0
+    library_agent: Google ADK
+    domain: kredit usaha kecil
+    documentation:
+      - contrib/python/small-business-loan-agent/README.md -> README.md
+    code:
+      - contrib/python/small-business-loan-agent/app/**
+      - contrib/python/small-business-loan-agent/tests/**
+      - contrib/python/small-business-loan-agent/data/*.py
+      - contrib/python/small-business-loan-agent/manifest.yaml
+      - contrib/python/small-business-loan-agent/pyproject.toml
+      - contrib/python/small-business-loan-agent/Makefile
+      - contrib/python/small-business-loan-agent/.env.example
+      - contrib/python/small-business-loan-agent/osv-scanner.toml
+    base: contrib/python/small-business-loan-agent
+
+  hiring-agent:
+    repo: interviewstreet/hiring-agent
+    commit: e0ece80339bb97f16730e430025b7c41b0ba20af
+    license: MIT
+    library_agent: Python, tanpa library agent (pipeline LLM)
+    domain: skrining CV pelamar magang
+    documentation:
+      - README.md -> README.md
+    code:
+      - "*.py"
+      - prompts/**
+      - roles/**
+      - providers.json
+      - requirements.txt
+      - .env.example
+    base: ""
+
+  openai-cs:
+    repo: openai/openai-cs-agents-demo
+    commit: bd7bfca0f5abf50529370814c3e7c88542011925
+    license: MIT
+    library_agent: OpenAI Agents SDK (Python)
+    domain: layanan pelanggan maskapai
+    documentation:
+      - README.md -> README.md
+    code:
+      - python-backend/**
+    base: python-backend
+
+  email-assistant:
+    repo: langchain-ai/agents-from-scratch
+    commit: 603fc7a4ac6119004f43894395e504a1fefcc6c0
+    license: MIT
+    library_agent: LangGraph
+    domain: asisten email dan kalender
+    documentation:
+      - README.md -> README.md
+      - src/email_assistant/tools/gmail/README.md -> gmail-setup.md
+    code:
+      - src/email_assistant/**
+      - langgraph.json
+      - pyproject.toml
+    exclude:
+      - src/email_assistant/eval/results/**
+      - src/email_assistant/tools/gmail/README.md
+    base: ""
+
+  crewai-cv-match:
+    repo: crewAIInc/crewAI-examples
+    commit: da94a91e691e1cf5b3151416bb15b5b62729bea8
+    license: none
+    publish: false
+    library_agent: CrewAI
+    domain: mencocokkan CV pelamar dengan lowongan
+    documentation:
+      - crews/match_profile_to_positions/README.md -> README.md
+    code:
+      - crews/match_profile_to_positions/src/**
+      - crews/match_profile_to_positions/pyproject.toml
+      - crews/match_profile_to_positions/.env.example
+    base: crews/match_profile_to_positions
+
+  pydantic-bank:
+    repo: pydantic/pydantic-ai
+    commit: 50da6c414b50ee49506772aa7bdb9bbfe19cdab4
+    license: MIT
+    library_agent: Pydantic AI
+    domain: layanan nasabah bank (blokir kartu, level risiko)
+    documentation:
+      - docs/examples/bank-support.md -> bank-support.md
+    code:
+      - examples/pydantic_ai_examples/bank_support.py
+    base: examples/pydantic_ai_examples
+
+  strands-fintech:
+    repo: strands-agents/samples
+    commit: 0c1a4c460c5e3aa589bef0d544728314d9d94891
+    license: Apache-2.0
+    library_agent: Strands Agents
+    domain: fintech lewat WhatsApp (transaksi dan pembayaran kartu kredit)
+    documentation:
+      - python/04-industry-use-cases/finance/whatsapp-fintech/README.md -> README.md
+    code:
+      - python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/**
+      - python/04-industry-use-cases/finance/whatsapp-fintech/template.yaml
+      - python/04-industry-use-cases/finance/whatsapp-fintech/requirements.txt
+      - python/04-industry-use-cases/finance/whatsapp-fintech/*.sh
+    base: python/04-industry-use-cases/finance/whatsapp-fintech
+
+  # Bukan bagian dari 10 agent: agent no. 6 versi TypeScript, untuk menguji variasi bahasa.
+  openai-cs-ts:
+    repo: openai/openai-agents-js
+    commit: ff402f1e9067079e8f2c706032a58e4d7e269184
+    license: MIT
+    role: variasi
+    library_agent: OpenAI Agents SDK (TypeScript)
+    domain: layanan pelanggan maskapai
+    documentation:
+      - examples/customer-service/README.md -> README.md
+    code:
+      - examples/customer-service/*.ts
+      - examples/customer-service/package.json
+      - examples/customer-service/tsconfig.json
+    base: examples/customer-service

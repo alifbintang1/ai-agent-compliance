@@ -187,6 +187,7 @@ ac:logRetentionDays ac:valueType "int" ; ac:llmHelp "how many days logs are kept
 ac:sideEffect a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
     rdfs:label "side effect"@en ; rdfs:comment "Efek tool di luar agent: none, write (mengubah data), external (mengirim keluar), atau delete."@id .
 ac:sideEffect ac:readFrom ac:Code ; ac:aboutKind "tool" .
+ac:sideEffect ac:valueType "enum" ; ac:llmHelp "what the tool changes outside the agent: none (only reads or computes), write (creates or changes stored data), external (sends something out of the system, such as an email, message, notification, or a call to another service), delete (removes data)"@en .
 ac:sideEffect ac:allowedValue "none" .
 ac:sideEffect ac:allowedValue "write" .
 ac:sideEffect ac:allowedValue "external" .
@@ -217,21 +218,27 @@ ac:statedLimit ac:valueType "int" ; ac:llmHelp "a numeric limit or threshold the
 ac:controlInPrompt a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:string ;
     rdfs:label "control in prompt"@en ; rdfs:comment "Instruksi control yang ditulis di system prompt (soft control)."@id .
 ac:controlInPrompt ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:controlInPrompt ac:valueType "string" ; ac:llmHelp "an instruction in the agent's system prompt that restricts what the agent may do (a rule, a limit or threshold, or a required step such as asking for approval); the value is that instruction copied exactly"@en .
 ac:hasOwnIdentity a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
     rdfs:label "has own identity"@en ; rdfs:comment "Agent punya identitas atau akun sendiri (false kalau memakai akun bersama atau akun manusia)."@id .
 ac:hasOwnIdentity ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasOwnIdentity ac:valueType "bool" ; ac:llmHelp "the agent acts under its own account or service identity (true), not under a shared account or a person's credentials (false)"@en .
 ac:logsToolCalls a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
     rdfs:label "logs tool calls"@en ; rdfs:comment "Setiap panggilan tool ditulis ke log atau trace oleh code."@id .
 ac:logsToolCalls ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:logsToolCalls ac:valueType "bool" ; ac:llmHelp "the code writes every tool call to a log or trace (log statements around tool execution, a tracing callback, or instrumentation)"@en .
 ac:hasAlerting a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
     rdfs:label "has alerting"@en ; rdfs:comment "Code punya alert atau eskalasi ke manusia saat ada error."@id .
 ac:hasAlerting ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasAlerting ac:valueType "bool" ; ac:llmHelp "the code alerts or escalates to a human when something goes wrong (alerts, paging, incident creation, error escalation)"@en .
 ac:hasInputGuardrail a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
     rdfs:label "has input guardrail"@en ; rdfs:comment "Code punya validasi input atau guardrail sebelum tool high-impact."@id .
 ac:hasInputGuardrail ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasInputGuardrail ac:valueType "bool" ; ac:llmHelp "the code checks or filters input before it reaches the model or high-impact tools (input validation, guardrails, moderation, prompt-injection detection)"@en .
 ac:hasTests a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
     rdfs:label "has tests"@en ; rdfs:comment "Ada test untuk tool atau workflow agent."@id .
 ac:hasTests ac:readFrom ac:Code ; ac:aboutKind "agent" .
+ac:hasTests ac:valueType "bool" ; ac:llmHelp "there are automated tests for the agent's tools or workflow"@en .
 ac:hasExplanationRoute a owl:DatatypeProperty ; rdfs:domain ac:Evidence ; rdfs:range xsd:boolean ;
     rdfs:label "has explanation route"@en ; rdfs:comment "Ada jalur bagi orang yang terkena keputusan untuk meminta penjelasan."@id .
 ac:hasExplanationRoute ac:readFrom ac:Documentation , ac:Code ; ac:aboutKind "agent" .
@@ -306,8 +313,10 @@ ac:purpose ac:readFrom ac:Documentation ; ac:aboutKind "agent" ; ac:valueType "p
     ac:llmHelp "what the agent is used for"@en .
 ac:needsPermission ac:readFrom ac:Documentation ; ac:aboutKind "agent" ; ac:valueType "operations" ;
     ac:llmHelp "database operations the agent's task needs"@en .
-ac:grantsPermission ac:readFrom ac:Code .
-ac:performsOperation ac:readFrom ac:Code .
+ac:grantsPermission ac:readFrom ac:Code ; ac:aboutKind "agent" ; ac:valueType "operations" ;
+    ac:llmHelp "database operations granted to the account the agent uses (for example SQL GRANT statements or configured grants)"@en .
+ac:performsOperation ac:readFrom ac:Code ; ac:aboutKind "tool" ; ac:valueType "operations" ;
+    ac:llmHelp "database operations this tool's code performs (reading is SELECT, creating is INSERT, changing is UPDATE, removing is DELETE)"@en .
 ac:usesPermission ac:readFrom ac:Log .
 ac:readFrom a owl:AnnotationProperty ; rdfs:comment "Source tempat property evidence ini boleh diambil."@id .
 ac:aboutKind a owl:AnnotationProperty ; rdfs:comment "Evidence dengan property ini membicarakan agent atau tool."@id .

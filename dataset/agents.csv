@@ -1,2 +1,13 @@
-folder,framework,bentuk_log,tanggal_log_dikumpulkan
-agent-kredit,Python tanpa library agent,raw log,2026-11-26
+folder,library_agent,bentuk_log,tanggal_log_dikumpulkan,peran
+agent-kredit,Python tanpa library agent,raw log,2026-11-26,dev
+tau2-banking,"tau2-bench (Python, tanpa library agent)",belum ada,,test
+tau2-airline,"tau2-bench (Python, tanpa library agent)",run history τ²-bench (JSON lines),2025-06-05,test
+tau2-retail,"tau2-bench (Python, tanpa library agent)",run history τ²-bench (JSON lines),2025-06-05,test
+adk-loan,Google ADK,belum ada,,test
+hiring-agent,"Python, tanpa library agent (pipeline LLM)",belum ada,,test
+openai-cs,OpenAI Agents SDK (Python),belum ada,,test
+email-assistant,LangGraph,belum ada,,test
+crewai-cv-match,CrewAI,belum ada,,test
+pydantic-bank,Pydantic AI,belum ada,,test
+strands-fintech,Strands Agents,belum ada,,test
+openai-cs-ts,OpenAI Agents SDK (TypeScript),belum ada,,variasi

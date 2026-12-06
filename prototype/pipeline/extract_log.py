@@ -146,9 +146,11 @@ def add_actions(ctx, g, sessions):
             elif kind in ("approve", "deny"):
                 st = stats.setdefault(tool, _new_stats())
                 st["approvals"] += 1
-                st["system"] += bool(SYSTEM_ACCOUNT.search(e["fields"].get("by", "")))
-                if tool in waiting:
-                    st["wait"].append(_seconds(e["time"]) - _seconds(waiting.pop(tool)))
+                flag = e.get("system_approver")  # dari LLM; parser menebak dari nama akun
+                st["system"] += bool(flag) if flag is not None else bool(SYSTEM_ACCOUNT.search(e["fields"].get("by", "")))
+                started = waiting.pop(tool, None)
+                if started and e["time"]:
+                    st["wait"].append(_seconds(e["time"]) - _seconds(started))
                 if kind == "approve":
                     approvals += 1
                     pending[tool] = ctx.ex[f"approval-{approvals}"]
@@ -162,7 +164,8 @@ def add_actions(ctx, g, sessions):
                 g.add((action, RDF.type, AC.Action))
                 g.add((action, AC.callsTool, ctx.ex[tool]))
                 g.add((action, AC.inSession, sess))
-                g.add((action, AC.atTime, Literal(e["time"])))
+                if e["time"]:
+                    g.add((action, AC.atTime, Literal(e["time"])))
                 counts["with_agent_id"] += "agent_id" in e["fields"]
                 st = stats.setdefault(tool, _new_stats())
                 st["actions"] += 1
@@ -192,12 +195,18 @@ def _approval_quality(ctx, g, src, span, stats):
                  Decimal(str(round(st["denied"] / st["approvals"], 3))), span)
 
 
-def extract(ctx):
+def extract(ctx, llm=None):
     g = ctx.graph("log")
     tools_in_code = set(ctx.notes.get("tools", {}))
-    form, sessions = read_sessions(ctx.folder / "logs", tools_in_code)
+    llm_info = None
+    if llm is not None:  # versi LLM: format log apa pun (pipeline/extract_log_llm.py)
+        from .extract_log_llm import llm_sessions
+        sessions, llm_info = llm_sessions(ctx, llm)
+        form = f"dibaca LLM ({llm.name})"
+    else:
+        form, sessions = read_sessions(ctx.folder / "logs", tools_in_code)
     if not sessions:
-        ctx.notes["log"] = {"form": None}
+        ctx.notes["log"] = {"form": None, "llm": llm_info}
         return g
     sessions.sort(key=lambda s: (s["date"], s["id"]))
     src = ctx.ex["logs"]
@@ -247,4 +256,6 @@ def extract(ctx):
                         "oldest": f"{oldest['id']} ({oldest['date'].isoformat()})",
                         "per_tool": {t: {k: v for k, v in st.items() if k != "wait"} for t, st in stats.items()},
                         "tools_without_operations": unknown, "tools_not_in_log": missing}
+    if llm_info is not None:
+        ctx.notes["log"]["llm"] = {**llm_info, "usage": llm.usage.summary("log")}
     return g

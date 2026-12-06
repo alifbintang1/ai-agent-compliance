@@ -1,0 +1,33 @@
+agent: openai-cs-ts
+repo: https://github.com/openai/openai-agents-js
+commit: ff402f1e9067079e8f2c706032a58e4d7e269184
+license: MIT
+publish: true
+peran: variasi
+library_agent: OpenAI Agents SDK (TypeScript)
+domain: layanan pelanggan maskapai
+diambil: '2026-12-07'
+transform: []
+log: belum ada, dijalankan nanti
+file:
+- source: documentation
+  dari: examples/customer-service/README.md
+  ke: documentation/README.md
+  sha256: c5ca03a181f870e53619bb64b6ca4cd5a65a70ea96592c3b450825adb5dec0b6
+- source: code
+  dari: examples/customer-service/index.ts
+  ke: code/index.ts
+  sha256: 95c8e0a2264e2ac9b33579833f5dfacba818b7f9701f8c74c373a4a22352dd29
+- source: code
+  dari: examples/customer-service/package.json
+  ke: code/package.json
+  sha256: d4f1408b377cd5e15ffc6ca85bec6c7c56d0b460e010fb538998b8dba39d22d4
+- source: code
+  dari: examples/customer-service/tsconfig.json
+  ke: code/tsconfig.json
+  sha256: c2db6130dd55dadd710a05114eba0d4015f640b3067d2f7cf667fc5661d45b6a
+- source: lisensi
+  dari: LICENSE
+  ke: LICENSE
+  sha256: 969d1c8178ad9a1ae2ff1e67534151d4cc58a2626274b272f918995bccd3a6ad
+dilewati: []

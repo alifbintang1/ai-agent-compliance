@@ -169,7 +169,7 @@ def main():
         (OUT / "logs" / f"{session}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1),
                                                        encoding="utf-8", newline="\n")
     (HERE / "fixtures" / "agents.csv").write_text(
-        "folder,framework,bentuk_log,tanggal_log_dikumpulkan\n"
+        "folder,library_agent,bentuk_log,tanggal_log_dikumpulkan\n"
         "agent-kredit-langgraph,LangChain v1 (LangGraph),run history (Langfuse),2026-11-26\n",
         encoding="utf-8", newline="\n")
     claims = HERE.parent / "fixtures"

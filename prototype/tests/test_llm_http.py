@@ -43,7 +43,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b'{"error": "response_format json_schema not supported"}')
             return
-        prompt = body["messages"][0]["content"]
+        prompt = next(m["content"] for m in body["messages"] if m["role"] == "user")
         m = re.search(r"^Text from (\S+?)(?: (hlm\. \d+))?:$", prompt, re.M)
         file, loc = m.group(1), m.group(2)
         SEEN["chunks"].append((file, loc))

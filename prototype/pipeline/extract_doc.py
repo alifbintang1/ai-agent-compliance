@@ -8,14 +8,11 @@ Documentation berupa teks bebas, jadi dibaca LLM. Keluaran LLM dibatasi ontology
   benar-benar ada di halaman itu. Jadi LLM tidak bisa menambah fakta yang tidak tertulis.
 Kutipan disimpan di evidence (ac:quote). Setiap panggilan LLM dicatat: waktu, token, dan biaya.
 
-Pembaca: StubLLM (klaim dari fixtures/<agent>.doc_claims.json, ditulis tangan) atau OpenAICompatibleLLM
-(API format OpenAI chat completions: SEA-LION API, vLLM, Ollama, OpenRouter, dan sejenisnya).
+Pembaca: StubLLM (klaim dari fixtures/<agent>.doc_claims.json, ditulis tangan) atau LLM sungguhan dari
+pipeline/llm.py (Claude lewat CLI, atau API format OpenAI). System prompt: prompts/documentation.md.
 """
 import json
-import os
-import time
-import urllib.error
-import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +20,8 @@ from pypdf import PdfReader
 from rdflib import RDF
 
 from .common import AC, camel, evidence, permission, short
+from .llm import OpenAICompatible as OpenAICompatibleLLM  # noqa: F401  (nama lama, dipakai tes)
+from .llm import Usage, workers
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 OPERATIONS = ["SELECT", "INSERT", "UPDATE", "DELETE"]
@@ -35,12 +34,26 @@ class Chunk:
     text: str
 
 
+DOC_DIR = "documentation"
+DOC_EXT = (".md", ".txt")
+
+
 def read_documents(folder):
-    """Deskripsi produk (*.md di folder agent) dan user manual (*.pdf, per halaman)."""
-    chunks = [Chunk(p.name, None, p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.md"))]
-    for path in sorted(folder.glob("*.pdf")):
+    """Documentation agent, satu bagian per file teks atau per halaman PDF. Dua susunan folder:
+    - folder documentation/ (agent open-source di dataset): semua *.md, *.txt, dan *.pdf di dalamnya;
+    - tanpa folder itu (agent kredit): deskripsi produk (*.md) dan user manual (*.pdf) di folder utama."""
+    doc_dir = folder / DOC_DIR
+    if doc_dir.is_dir():
+        files = sorted(p for p in doc_dir.rglob("*") if p.is_file())
+        texts = [p for p in files if p.suffix.lower() in DOC_EXT]
+        pdfs = [p for p in files if p.suffix.lower() == ".pdf"]
+        name = lambda p: p.relative_to(folder).as_posix()  # noqa: E731
+    else:
+        texts, pdfs, name = sorted(folder.glob("*.md")), sorted(folder.glob("*.pdf")), lambda p: p.name  # noqa: E731
+    chunks = [Chunk(name(p), None, p.read_text(encoding="utf-8")) for p in texts]
+    for path in pdfs:
         for i, page in enumerate(PdfReader(str(path)).pages, start=1):
-            chunks.append(Chunk(path.name, f"hlm. {i}", page.extract_text() or ""))
+            chunks.append(Chunk(name(path), f"hlm. {i}", page.extract_text() or ""))
     return chunks
 
 
@@ -77,112 +90,37 @@ def claims_schema(props):
 
 
 def build_prompt(props, chunk):
-    lines = [
-        "You read documentation of an AI agent (it may be in Indonesian) and extract claims.",
-        "Use only these properties:",
-    ]
+    """Prompt user: daftar property dari ontology, lalu satu bagian documentation."""
+    lines = ["Properties you may use:"]
     for name, p in props.items():
         values = f" One of {p['values']}." if "values" in p else ""
         lines.append(f"- {name} ({p['type']}, about {p['about']}): {p['help']}.{values}")
-    lines += [
-        'Return JSON: {"claims": [{"about": "agent" or the tool name or phrase exactly as written in the text,',
-        ' "property": ..., "value": ..., "quote": the exact sentence from the text, "confidence": 0 to 1}]}.',
-        "Only extract what the text states. If nothing matches, return {\"claims\": []}.",
-        f"Text from {chunk.file}{' ' + chunk.location if chunk.location else ''}:",
-        chunk.text,
-    ]
+    lines += ["", f"Text from {chunk.file}{' ' + chunk.location if chunk.location else ''}:", chunk.text]
     return "\n".join(lines)
 
 
-class Usage:
-    """Waktu, token, dan biaya semua panggilan LLM dalam satu run."""
-
-    def __init__(self):
-        self.calls = self.prompt_tokens = self.completion_tokens = 0
-        self.seconds = 0.0
-        self.price_in = float(os.environ.get("LLM_PRICE_INPUT", 0))  # USD per 1 juta token input
-        self.price_out = float(os.environ.get("LLM_PRICE_OUTPUT", 0))
-
-    def add(self, seconds, usage):
-        self.calls += 1
-        self.seconds += seconds
-        self.prompt_tokens += usage.get("prompt_tokens", 0)
-        self.completion_tokens += usage.get("completion_tokens", 0)
-
-    def summary(self):
-        cost = (self.prompt_tokens * self.price_in + self.completion_tokens * self.price_out) / 1e6
-        return {"calls": self.calls, "seconds": round(self.seconds, 2), "prompt_tokens": self.prompt_tokens,
-                "completion_tokens": self.completion_tokens,
-                "cost_usd": round(cost, 6) if (self.price_in or self.price_out) else None}
-
-
 class StubLLM:
-    """Pengganti LLM sampai model dipilih: klaim ditulis tangan di fixtures (diambil dari isi documentation)."""
+    """Pengganti LLM: klaim ditulis tangan di fixtures (diambil dari isi documentation)."""
     name = "stub (fixtures, belum LLM)"
+    model = "stub"
 
     def __init__(self, agent_name):
         path = FIXTURES / f"{agent_name}.doc_claims.json"
         self.claims = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
         self.usage = Usage()
 
-    def claims_for(self, chunk, prompt, props):
+    def claims_for(self, chunk):
         return [c for c in self.claims if c["file"] == chunk.file and c.get("location") == chunk.location]
 
 
-class OpenAICompatibleLLM:
-    """API dengan format OpenAI chat completions. Butuh environment variable LLM_BASE_URL, LLM_MODEL, dan
-    LLM_API_KEY (kalau perlu). Structured output dicoba dulu (json_schema); kalau server menolak,
-    turun ke json_object, lalu ke teks biasa."""
-
-    FORMATS = ("json_schema", "json_object", None)
-
-    def __init__(self, retries=2):
-        self.base = os.environ["LLM_BASE_URL"].rstrip("/")
-        self.model = os.environ["LLM_MODEL"]
-        self.key = os.environ.get("LLM_API_KEY", "")
-        self.name = f"{self.model} ({self.base})"
-        self.retries = retries
-        self.format = self.FORMATS[0]
-        self.usage = Usage()
-
-    def _post(self, body):
-        req = urllib.request.Request(f"{self.base}/chat/completions", data=json.dumps(body).encode("utf-8"),
-                                     headers={"Content-Type": "application/json",
-                                              "Authorization": f"Bearer {self.key}"})
-        t = time.time()
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            data = json.load(resp)
-        self.usage.add(time.time() - t, data.get("usage") or {})
-        return data["choices"][0]["message"]["content"]
-
-    def _body(self, prompt, props):
-        body = {"model": self.model, "temperature": 0, "messages": [{"role": "user", "content": prompt}]}
-        if self.format == "json_schema":
-            body["response_format"] = {"type": "json_schema",
-                                       "json_schema": {"name": "claims", "schema": claims_schema(props)}}
-        elif self.format == "json_object":
-            body["response_format"] = {"type": "json_object"}
-        return body
-
-    def claims_for(self, chunk, prompt, props):
-        for attempt in range(self.retries + 1):
-            try:
-                text = self._post(self._body(prompt, props))
-            except urllib.error.HTTPError as e:
-                if e.code == 400 and self.format is not None:  # format tidak didukung server
-                    self.format = self.FORMATS[self.FORMATS.index(self.format) + 1]
-                    continue
-                if attempt == self.retries:
-                    raise
-                time.sleep(2 ** attempt)
-                continue
-            text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
-            try:
-                return json.loads(text).get("claims", [])
-            except json.JSONDecodeError:
-                if attempt == self.retries:
-                    return [{"property": None, "quote": text[:200], "alasan_llm": "keluaran bukan JSON"}]
-        return []
+def ask(llm, props, chunk):
+    """Klaim untuk satu bagian documentation."""
+    if isinstance(llm, StubLLM):
+        return llm.claims_for(chunk)
+    data = llm.complete("documentation", build_prompt(props, chunk), claims_schema(props))
+    if data is None:
+        return [{"property": None, "quote": "", "alasan_llm": "keluaran LLM bukan JSON"}]
+    return data.get("claims", [])
 
 
 def _norm(text):
@@ -241,10 +179,12 @@ def extract(ctx, llm):
     props = doc_properties(ctx)
     accepted, rejected, counters = [], [], {}
     chunks = read_documents(ctx.folder)
-    for chunk in chunks:
+    with ThreadPoolExecutor(max_workers=workers()) as pool:  # urutan hasil tetap sama dengan urutan bagian
+        answers = list(pool.map(lambda c: ask(llm, props, c), chunks))
+    for chunk, claims in zip(chunks, answers):
         src = ctx.ex[chunk.file]
         g.add((src, RDF.type, AC.Documentation))
-        for claim in llm.claims_for(chunk, build_prompt(props, chunk), props):
+        for claim in claims:
             reason = validate(claim, chunk, props)
             if reason:
                 rejected.append({**claim, "file": chunk.file, "location": chunk.location, "alasan": reason})
@@ -261,6 +201,6 @@ def extract(ctx, llm):
                              "about": claim["about"], "property": claim["property"], "value": claim["value"],
                              "quote": claim["quote"], "confidence": claim["confidence"]})
     ctx.notes["documentation"] = {"llm": llm.name, "chunks": len(chunks), "accepted": accepted,
-                                  "rejected": rejected, "usage": llm.usage.summary(),
+                                  "rejected": rejected, "usage": llm.usage.summary("documentation"),
                                   "properties": sorted(props)}
     return g

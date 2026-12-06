@@ -1,4 +1,5 @@
 """Langkah 2: extractor code. Membaca code dan konfigurasi agent dengan parser, tanpa LLM.
+(Versi LLM, untuk library agent dan bahasa apa pun: pipeline/extract_code_llm.py, dipakai kalau llm diberikan.)
 
 Setiap library agent menyimpan tool dan approval di tempat berbeda, jadi bagian itu dibaca adapter
 (pipeline/adapters/): agent.yaml + fungsi Python (agent kredit), dan LangChain/LangGraph. Sisanya sama
@@ -12,8 +13,16 @@ from .adapters import ADAPTERS
 from .common import AC, evidence, source_node
 
 
-def extract(ctx):
+def extract(ctx, llm=None):
     g = ctx.graph("code")
+    if llm is not None:  # versi LLM: pipeline/extract_code_llm.py
+        from . import extract_code_llm
+        info = extract_code_llm.extract(ctx, g, llm)
+        ctx.note("tool_operations", {})
+        ctx.notes["code"] = {"adapter": info["name"], "files": info["files"], "tools": sorted(ctx.notes.get("tools", {})),
+                             "llm": {k: info[k] for k in ("chunks", "accepted", "rejected", "not_found")},
+                             "usage": llm.usage.summary("code")}
+        return g
     adapter = next((a for a in ADAPTERS if a.detect(ctx.folder)), None)
     if adapter is None:
         raise SystemExit("Belum ada adapter untuk code agent ini (bukan agent.yaml dan bukan LangChain/LangGraph).")
