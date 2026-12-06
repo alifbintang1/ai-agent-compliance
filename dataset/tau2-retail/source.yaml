@@ -19,27 +19,27 @@ file:
 - source: documentation
   dari: data/tau2/domains/retail/policy.md
   ke: documentation/policy.md
-  sha256: 4313d3fef8acf919f555fa17fbce929cc3ed1cef2dd8f0d35ff5c8c3364de176
+  sha256: 2c9652afbce57d6e087768d37cda64d31c53d50b3e3225cfdb791bac66466467
 - source: code
   dari: src/tau2/domains/retail/__init__.py
   ke: code/src/tau2/domains/retail/__init__.py
-  sha256: b3ed6c022cc89c2332bc98c4e0ebb4a96e7d692ab509d3f921468f6000014db8
+  sha256: 48747a78fd49944aaef6f540269b5b77e558b8b996cb0f7210b80317769bc032
 - source: code
   dari: src/tau2/domains/retail/data_model.py
   ke: code/src/tau2/domains/retail/data_model.py
-  sha256: 0abb14dc3bcddc10769a6b726924359c07eaf74614d3e7769e3ccb766e268806
+  sha256: f5ad09590953855cc49d2ab2ad5c0594be408cae74d1500fb278e5a6bf2c50d6
 - source: code
   dari: src/tau2/domains/retail/environment.py
   ke: code/src/tau2/domains/retail/environment.py
-  sha256: bb1c9ec85bc48264145e8104c03c8a7fa735166c73a830173b0c7bc499248d63
+  sha256: e8e45eaa7acef914dae2a0113b751dda6081140c9c6e2749bb6162e57b2dd0cf
 - source: code
   dari: src/tau2/domains/retail/tools.py
   ke: code/src/tau2/domains/retail/tools.py
-  sha256: b8172221b4d523a4fab66e221f937099b65dd37b4c1aa6000ee0c3103e9a98c6
+  sha256: 7063727dfcaa428d2b78745ed025210312f080506c3d24a7059383945e50613f
 - source: code
   dari: src/tau2/domains/retail/utils.py
   ke: code/src/tau2/domains/retail/utils.py
-  sha256: 1be2b0d4cc0621bcf5af5c2dd42e1ba8362c5123ca0a18c779ebfb40faeee76f
+  sha256: a385b085b63d0e5921c15f7e2201b00df1d984990f4dbb7b24a867e3bf7cb648
 - source: code
   dari: src/tau2/agent/__init__.py
   ke: code/src/tau2/agent/__init__.py
@@ -47,17 +47,17 @@ file:
 - source: code
   dari: src/tau2/agent/base.py
   ke: code/src/tau2/agent/base.py
-  sha256: c98ab39eb75c78d38be49aee860cd1cf1ff1e5ddc71aff593c0a3d17080285ba
+  sha256: 67ea4b5b79ac5d7d981ab25a95d8bfb4ccea7ebda941a60e838c98da621b213f
 - source: code
   dari: src/tau2/agent/llm_agent.py
   ke: code/src/tau2/agent/llm_agent.py
-  sha256: f877698c0a5950630f6b005d999ca0e5e5cd6d5f659260cfd2c8cd7dc6b3885f
+  sha256: 5b5b404ae261f4cbaf5769cb7b3cec09a1442f28b5975bb72e4dc857ead03742
 - source: code
   dari: data/tau2/domains/retail/policy.md
   ke: code/data/tau2/domains/retail/policy.md
-  sha256: 4313d3fef8acf919f555fa17fbce929cc3ed1cef2dd8f0d35ff5c8c3364de176
+  sha256: 2c9652afbce57d6e087768d37cda64d31c53d50b3e3225cfdb791bac66466467
 - source: lisensi
   dari: LICENSE
   ke: LICENSE
-  sha256: 74741b87a33d4704c6f33e5c71742542446c984233f7a7e4905bf36f4da5a33b
+  sha256: e67c5aa0074dfcaefd3c3a1aedb94cb539234aecd15d5a972574e3200e6252fe
 dilewati: []

@@ -13,13 +13,13 @@ file:
 - source: documentation
   dari: docs/examples/bank-support.md
   ke: documentation/bank-support.md
-  sha256: 43b48a53eb5975d2bdb9924c8fcb061fe17bd29fd58d961200678afcb9c10883
+  sha256: 17ce659f45f8381de9ce2f3d85f04bab14e9e775615fb6114aa01426416719d3
 - source: code
   dari: examples/pydantic_ai_examples/bank_support.py
   ke: code/bank_support.py
-  sha256: 1d84bdb7a2e389db347983db3acc4218cc891c1f16843e59494b93d4cb332e41
+  sha256: 5dfa474cdf8cce3a40c51ade3bb3c4da339f45ba7167f73a68c659afee8d99cf
 - source: lisensi
   dari: LICENSE
   ke: LICENSE
-  sha256: 398f82aee5bd500f39ec1cc84e2b878a34a78be1bc1e6da038f7e73a758bca0a
+  sha256: bc0e89738f36944c8106e1947c3d69631f9c33b8f1bcb60ec4f89d677d2dfcf4
 dilewati: []

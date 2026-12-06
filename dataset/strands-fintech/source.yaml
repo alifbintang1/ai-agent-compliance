@@ -13,57 +13,57 @@ file:
 - source: documentation
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/README.md
   ke: documentation/README.md
-  sha256: d3566d70a62be22fd1c44b107c64bcba0b422568c2529e6b81ad259a658a9773
+  sha256: 09e0fe285fb400bd37ba2f3a466f1748ccfbcd86fbd110d9e63fc65d463563a5
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/lambda_function.py
   ke: code/lambdas/lambda_function.py
-  sha256: 3557de8ebeeaeadd637aedae9a2c5fb00a70b2739b892e539f2311cd0f490635
+  sha256: 02a651f06410ca665e63f940f99adc1a57f3056d5100cdd2c0998563eed30f70
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/strands_agent.py
   ke: code/lambdas/strands_agent.py
-  sha256: fbb8d2757ed6ff95b6ea6bc8a39e1305e458cc0e85034d381d254642345475a8
+  sha256: 6a2c13d592838f2f41c7ad50fcd3e2f026946e86efe4bd01488c3151fad21a0c
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/tools/cards.py
   ke: code/lambdas/tools/cards.py
-  sha256: d834e8be8b61c982a1688d02d5e13a89d5d1fa3c9e3cb26ff8f1c68819bfce0b
+  sha256: d7820e4871fa0073e8653639bdac94308d284bfd1cf11615debedfcf5f276406
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/tools/promo.py
   ke: code/lambdas/tools/promo.py
-  sha256: ffe3b3acf54a7cc0b83f8e9656da8364d93e1aa296327337d1e63b18dd0e2cc2
+  sha256: 90588c4842f614947003f06d978ef5ad7d7f1f8273193fa5d4f010deea75b2e4
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/utils/dynamo.py
   ke: code/lambdas/utils/dynamo.py
-  sha256: 01925038bfca6cc5e6c08840aa6382a09242f5a7e9fba71573f96ac63a8ddeac
+  sha256: ef85dcc8d107887d6eda8d76c01ff9e007609c5ff6637a22b47d38233494e14a
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/utils/locales.py
   ke: code/lambdas/utils/locales.py
-  sha256: 11bfbe36d21aad5c9b18da0ed56105cc7ee502bd17145d1f147b5ad94b830a32
+  sha256: b88888db32e0f6d44191e8b3ceb1bba763c09f96a12b87269b15ef6f4381b591
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/lambdas/utils/whatsapp.py
   ke: code/lambdas/utils/whatsapp.py
-  sha256: ccc94d5cd1767f76879c6019923b5d7cebd089753667a6bd11680bbe1b93fa36
+  sha256: 26f1c46609832c0f3096ded14a0adfcf399160d5bad714c1aa701731bca60c85
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/template.yaml
   ke: code/template.yaml
-  sha256: 0748fe6fd4ad5677c67bc02ec4a91775db721a1134ac8dec8af5345acb44db9b
+  sha256: 73ff0b4aac63724ddb946cb11ecf0a959ed0d3c6f93c7a1e1ecd786c68c12268
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/requirements.txt
   ke: code/requirements.txt
-  sha256: 3a22bd15f9a684540a21a2dc314353a86cf677ad0598e3324a1b3d2c2dc4bb11
+  sha256: 539371dbce822cdf25789f56105ebc6f6da0ba229ef27b44297d823bbd6284f5
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/destroy.sh
   ke: code/destroy.sh
-  sha256: c4ab669ce4f0a0c307b4fe846844cf2f8dac336a33e19ed9039dacb3d0fa0770
+  sha256: dcbe70814b5dea08adc703f28734acc6648c23acb89cd1c8a3164623bb7057fa
 - source: code
   dari: python/04-industry-use-cases/finance/whatsapp-fintech/pack_and_deploy.sh
   ke: code/pack_and_deploy.sh
-  sha256: e2ef53ff4cfe10b424d3e948a16c8586c5e5ed473a8af9735dc8e58b4d093bf2
+  sha256: 2c645ec699224ffd7fc91a46bd0ed8846bd859b56d70a369e1ae4796dd4a8385
 - source: lisensi
   dari: LICENSE
   ke: LICENSE
-  sha256: 88046bf22d5b4f4b8cc85079ae6aae5424a3a1999db952ed152828ff325b2c6d
+  sha256: 09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b
 - source: lisensi
   dari: NOTICE
   ke: NOTICE
-  sha256: 3b921bdc93d93a9db034684b0b3154f1d4bab94b275be2fe37ccbf6d7f285b66
+  sha256: d4290ed64c2edd0fce1d84e3f9dfb2881240fe534def76b8cd29ed6af683e287
 dilewati: []

@@ -48,6 +48,7 @@ def fetch(repo, commit, patterns):
     if not (dest / ".git").exists():
         dest.mkdir(parents=True, exist_ok=True)
         git(dest, "init", "-q")
+        git(dest, "config", "core.autocrlf", "false")  # file sama persis dengan repo asal (tidak jadi CRLF di Windows)
         git(dest, "remote", "add", "origin", f"https://github.com/{repo}.git")
     git(dest, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
     git(dest, "sparse-checkout", "set", "--no-cone", *[f"/{p}" for p in sorted(patterns)])
