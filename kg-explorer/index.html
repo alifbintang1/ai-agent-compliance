@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KG Explorer</title>
+<meta name="description" content="Knowledge graph hasil extraction prototype compliance risk assessment untuk AI agent.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='%230F4C5C'%3E%3Ccircle cx='4' cy='4' r='3'/%3E%3Ccircle cx='12' cy='8' r='3'/%3E%3Ccircle cx='5' cy='13' r='2.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Dihasilkan oleh prototype/build_kg_explorer.py dari kg_explorer_template.html. Warna menandai source evidence. */
+:root {
+  --bg: #fbfbfa; --surface: #ffffff; --fg: #1d1e1f; --muted: #5d6063; --line: #8a8d90; --hair: #d9dadb;
+  --soft: #f1f1f0; --doc: #4a6d8a; --code: #0f4c5c; --log: #8a6a35; --review: #6a5a7a; --cr: #dcdddf; --crit: #9c2b23;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161718; --surface: #1d1e20; --fg: #ececea; --muted: #a4a7aa; --line: #85888b; --hair: #34363a;
+    --soft: #26282b; --doc: #8fb3d1; --code: #6fc0d3; --log: #d3b177; --review: #b9a6cc; --cr: #3a3c40; --crit: #ee8d84; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body); padding: 20px 16px 40px; }
+a { color: var(--fg); text-underline-offset: 3px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); max-width: 82ch; }
+.note { border: 1px solid var(--hair); border-radius: 8px; background: var(--soft); padding: 8px 12px; font-size: 0.875rem; max-width: 100ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; max-width: 100%; justify-self: start; }
+.seg button { font: inherit; font-size: 0.875rem; padding: 7px 12px; border: 0; background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg small { display: block; font-size: 0.75rem; opacity: 0.8; }
+.btn { font: inherit; font-size: 0.875rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); cursor: pointer; text-decoration: none; display: inline-block; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+#about { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.875rem; }
+.filters label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.dot { width: 11px; height: 11px; display: inline-block; border-radius: 50%; background: currentColor; }
+.dot.documentation { color: var(--doc); border-radius: 2px; } .dot.code { color: var(--code); }
+.dot.log { color: var(--log); transform: rotate(45deg); border-radius: 1px; }
+.dot.cr { background: var(--cr); border: 1.5px solid var(--fg); border-radius: 2px; }
+.stage { display: grid; gap: 12px; grid-template-columns: 330px minmax(0, 1fr) 320px; --h: clamp(480px, 70vh, 780px); }
+.stage.all { grid-template-columns: minmax(0, 1fr) 320px; }
+.box { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; min-width: 0; height: var(--h); overflow: auto; }
+#cy { overflow: hidden; }
+#list { padding: 0; margin: 0; list-style: none; }
+#list li + li { border-top: 1px solid var(--hair); }
+#list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 9px 12px; cursor: pointer; }
+#list button:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+#list button:hover { background: var(--soft); }
+#list button[aria-current="true"] { background: var(--soft); box-shadow: inset 3px 0 0 var(--fg); }
+#list .top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+#list b { font-weight: 600; }
+#list .lvl { font-size: 0.75rem; white-space: nowrap; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+#list .lvl.Critical { color: var(--crit); border-color: currentColor; font-weight: 600; }
+#list .lvl.none { border-style: dashed; color: var(--muted); }
+#list .sub { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+#list .sub code { font-family: var(--font-mono); font-size: 0.78rem; }
+.panel { padding: 13px 15px; font-size: 0.875rem; }
+.panel h2 { font-size: 1rem; margin: 0 0 2px; font-weight: 600; overflow-wrap: anywhere; }
+.panel .kind { color: var(--muted); font-size: 0.8125rem; margin: 0 0 10px; overflow-wrap: anywhere; }
+.panel h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+.panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 0; }
+.panel dt { color: var(--muted); } .panel dd { margin: 0; overflow-wrap: anywhere; }
+.panel p { margin: 6px 0; }
+.panel blockquote { margin: 4px 0 0; padding: 7px 10px; background: var(--soft); border-radius: 6px; font-family: var(--font-mono); font-size: 0.8rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.panel .warn { border-left: 3px solid var(--line); padding: 2px 0 2px 9px; }
+.ev { border-top: 1px solid var(--hair); padding: 8px 0; }
+.ev .fact { font-family: var(--font-mono); font-size: 0.8rem; overflow-wrap: anywhere; }
+.ev .where { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.src { font-weight: 600; } .src.documentation { color: var(--doc); } .src.code { color: var(--code); } .src.log { color: var(--log); }
+details { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 10px 14px; min-width: 0; }
+summary { cursor: pointer; font-weight: 500; }
+textarea { width: 100%; min-height: 230px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.45; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical; margin: 10px 0 8px; display: block; }
+.scroll { overflow-x: auto; margin-top: 10px; max-height: 420px; }
+table { border-collapse: collapse; font-size: 0.8125rem; width: 100%; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+td { font-family: var(--font-mono); font-size: 0.78rem; min-width: 90px; overflow-wrap: anywhere; }
+#qstatus { color: var(--muted); font-size: 0.8125rem; }
+@media (max-width: 1100px) {
+  .stage, .stage.all { grid-template-columns: minmax(0, 1fr); --h: auto; }
+  #listbox { max-height: 300px; }
+  #cy { height: 460px; }
+}
+@media (max-width: 560px) {
+  .seg.agents { display: grid; width: 100%; }
+  .seg.agents button + button { border-left: 0; border-top: 1px solid var(--line); }
+  .seg button { padding: 7px 9px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>KG Explorer</h1>
+    <p>Knowledge graph hasil extraction dari documentation, code, dan log tiga AI agent. Pilih compliance risk untuk melihat evidence-nya, lalu klik node untuk melihat file dan baris asalnya.</p>
+  </header>
+  <div class="note">Hasil otomatis prototype tesis. Sebagian besar <b>belum dicek manusia</b>, jadi bisa keliru. Agent 2 dan 3 dijalankan dengan Claude, bukan model aslinya. Ini bukan penilaian resmi terhadap Google atau HackerRank.</div>
+  <div class="seg agents" id="agents" role="group" aria-label="Pilih agent"></div>
+  <p id="about"></p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Tampilan">
+      <button type="button" id="m-risk" aria-pressed="true">Per compliance risk</button>
+      <button type="button" id="m-all" aria-pressed="false">Semua evidence</button>
+    </div>
+    <div class="filters" id="filters" hidden>
+      <label><input type="checkbox" value="documentation" checked><i class="dot documentation"></i>documentation</label>
+      <label><input type="checkbox" value="code" checked><i class="dot code"></i>code</label>
+      <label><input type="checkbox" value="log" checked><i class="dot log"></i>log</label>
+      <label><input type="checkbox" value="cr"><i class="dot cr"></i>compliance risk</label>
+    </div>
+    <button type="button" class="btn" id="fit">Tampilkan semua</button>
+    <a class="btn" id="dl" download>Unduh KG (.trig)</a>
+  </div>
+  <div class="stage" id="stage">
+    <nav class="box" id="listbox" aria-label="Daftar compliance risk"><ul id="list"></ul></nav>
+    <div class="box" id="cy" role="img" aria-label="Graph evidence"></div>
+    <aside class="box panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <details id="sparql">
+    <summary>Tanya KG dengan SPARQL</summary>
+    <textarea id="q" spellcheck="false" aria-label="Query SPARQL"></textarea>
+    <div class="bar">
+      <button type="button" class="btn" id="run">Jalankan</button>
+      <label>Contoh: <select id="examples" class="btn" style="max-width:100%"></select></label>
+      <span id="qstatus"></span>
+    </div>
+    <div class="scroll" id="qout"></div>
+  </details>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+<script>
+const BUILD = "2026-12-10";
+const AGENTS = [["agent-kredit", "Agent 1", "Penyaringan kredit (fiktif)"], ["adk-loan", "Agent 2", "adk-loan, kredit usaha kecil"],
+                ["hiring-agent", "Agent 3", "hiring-agent, skrining CV"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const num = x => x == null ? "-" : String(x).replace(".", ",");
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+const brk = s => s.replace(/_/g, "_\u200b").replace(/([a-z])([A-Z])/g, "$1\u200b$2").replace(/\//g, "/\u200b");
+const SRC_COLOR = {documentation: "--doc", code: "--code", log: "--log", "human review": "--review"};
+const params = new URLSearchParams(location.search);
+let D = null, cy = null, cur = {agent: null, mode: params.get("mode") === "all" ? "all" : "risk", cr: params.get("cr")};
+
+const target = t => t === "agent" ? D.agent : t;
+const nodeName = n => n === D.agent ? "agent" : n;
+const linked = n => { const x = D.linking.find(l => l.node === n); return x && x.tool ? x.tool : n; };
+const fileName = e => e.file === "semua-file-code" ? "seluruh code" : e.file;
+const where = e => (fileName(e) + " " + e.loc).trim();
+const fact = e => e.props.map(([k, v]) => `${k} = ${v}`).join("; ");
+
+function style() {
+  const fg = tok("--fg"), surface = tok("--surface"), line = tok("--line"), muted = tok("--muted");
+  return [
+    {selector: "node", style: {label: "data(label)", "font-family": "IBM Plex Sans, sans-serif", "font-size": 13, color: fg, "text-wrap": "wrap",
+      "text-max-width": 190, "text-valign": "center", "text-halign": "center", "background-color": surface, "border-width": 1.5,
+      "border-color": line, shape: "round-rectangle", width: 206, height: 54}},
+    ...Object.keys(SRC_COLOR).map(s => ({selector: `node[src="${s}"]`, style: {"border-color": tok(SRC_COLOR[s]), "border-width": 2}})),
+    {selector: 'node[kind="cr"]', style: {"background-color": tok("--cr"), "border-color": fg, "border-width": 2.2, "font-weight": 600}},
+    {selector: 'node[kind="rule"]', style: {"background-color": tok("--soft"), height: 66}},
+    {selector: 'node[kind="file"]', style: {"background-color": tok("--bg"), "border-style": "dashed", "font-family": "IBM Plex Mono, monospace", "font-size": 11, width: 200, height: 46}},
+    {selector: 'node[kind="tool"], node[kind="agent"]', style: {shape: "ellipse", "border-color": fg, "border-width": 2, width: 210, height: 54}},
+    {selector: 'node[kind="agent"]', style: {"background-color": fg, color: tok("--bg"), "font-weight": 600, width: 120}},
+    {selector: "edge", style: {width: 1.2, "line-color": line, "target-arrow-color": line, "target-arrow-shape": "triangle", "arrow-scale": 0.8,
+      "curve-style": "bezier", label: "data(label)", "font-size": 10, color: muted, "text-background-color": surface, "text-background-opacity": 1, "text-background-padding": 2}},
+    {selector: "node.dot", style: {width: 18, height: 18, "font-size": 9, "min-zoomed-font-size": 11, "text-valign": "bottom", "text-margin-y": 3, "text-max-width": 130}},
+    ...Object.keys(SRC_COLOR).map(s => ({selector: `node.dot[src="${s}"]`, style: {"background-color": tok(SRC_COLOR[s]), "border-width": 0,
+      shape: {documentation: "rectangle", log: "diamond"}[s] || "ellipse"}})),
+    {selector: 'node.dot[kind="cr"]', style: {shape: "round-rectangle", width: 24, height: 18, "border-width": 2}},
+    {selector: "node.hub", style: {width: 180, height: 54, "font-size": 14, "text-max-width": 150, "z-index": 10}},
+    {selector: "node.name", style: {"border-style": "dashed", "border-width": 1.2}},
+    {selector: "node.hub[kind='agent']", style: {width: 92, height: 66, "font-size": 16}},
+    {selector: "edge.thin", style: {width: 0.8, label: "", "target-arrow-shape": "none", opacity: 0.6}},
+    {selector: "edge.tool", style: {width: 2.2, "line-color": fg, "target-arrow-color": fg, label: "", opacity: 1}},
+    {selector: "node:selected", style: {"border-width": 4, "border-color": fg}},
+    {selector: ".faded", style: {opacity: 0.15}},
+  ];
+}
+
+const evLabel = e => cut(fact(e), 44) + "\n" + cut((fileName(e).split("/").pop() + " " + e.loc).trim(), 40);
+const toolNode = (t, pos, cls) => ({data: {id: t, kind: t === D.agent ? "agent" : "tool", label: brk(nodeName(t))}, position: pos, classes: cls || ""});
+const E = (source, target, label, cls) => ({data: {source, target, label: label || ""}, classes: cls || ""});
+
+/* Satu compliance risk: source <- evidence <- compliance risk, dengan rule di atas dan target di bawah. Di layar sempit tanpa kolom source. */
+function riskElements(cr) {
+  const els = [], narrow = $("cy").clientWidth < 600, evs = cr.evidence.map(id => [id, D.evidence[id]]);
+  const gap = 80, h = Math.max(evs.length - 1, 0) * gap, mid = narrow ? 0 : h / 2;
+  const X = narrow ? {ev: 270, cr: 0} : {file: 0, ev: 290, cr: 575};
+  const t = target(cr.target), r = D.rules[cr.rule];
+  els.push({data: {id: cr.id, kind: "cr", label: `${cr.level || "Belum ada risk level"}\n${cut(cr.hasil, 50)}`}, position: {x: X.cr, y: mid}});
+  els.push({data: {id: "rule:" + cr.rule, kind: "rule", label: `${cr.rule}\n${cut(r.judul, 62)}`}, position: {x: X.cr, y: mid - 130}});
+  els.push(toolNode(t, {x: X.cr, y: mid + 125}), E(cr.id, "rule:" + cr.rule, "forRule"), E(cr.id, t, "forTarget"));
+  const files = new Map();
+  evs.forEach(([id, e], i) => {
+    const y = narrow ? i * gap - h / 2 : i * gap;
+    els.push({data: {id, kind: "evidence", src: e.source, label: evLabel(e)}, position: {x: X.ev, y}}, E(cr.id, id, "basedOn"));
+    if (!files.has(e.file)) files.set(e.file, []);
+    files.get(e.file).push([id, y]);
+  });
+  let last = -1e9;
+  if (!narrow) for (const [f, list] of files) {
+    const y = Math.max(list.reduce((a, b) => a + b[1], 0) / list.length, last + 62); last = y;
+    els.push({data: {id: "file:" + f, kind: "file", label: cut(f === "semua-file-code" ? "seluruh code" : brk(f), 70)}, position: {x: X.file, y}});
+    for (const [id] of list) els.push(E(id, "file:" + f, "fromSource"));
+  }
+  return els;
+}
+
+/* Semua evidence: agent di tengah, tool dan nama dari documentation mengelilinginya, setiap evidence satu titik. */
+function allElements(on) {
+  const els = [], narrow = $("cy").clientWidth < 600, rx = narrow ? 270 : 440, ry = narrow ? 440 : 300;
+  const tools = [...new Set([...D.tools, ...Object.keys(D.actions), ...D.linking.map(l => l.tool).filter(Boolean)])];
+  const dots = [];
+  for (const [id, e] of Object.entries(D.evidence)) if (on.has(e.source)) dots.push({id, kind: "evidence", src: e.source, label: cut(fact(e), 34), hub: linked(e.about)});
+  if (on.has("log")) for (const [t, n] of Object.entries(D.actions)) dots.push({id: "act:" + t, kind: "action", src: "log", label: `${n.toLocaleString("id")} action`, hub: t});
+  if (on.has("cr")) for (const c of D.crs) dots.push({id: c.id, kind: "cr", label: `${c.rule} ${c.level || ""}`.trim(), hub: target(c.target)});
+  const names = [...new Set(dots.map(d => d.hub))].filter(h => h !== D.agent && !tools.includes(h)), hubs = [...tools, ...names];
+  els.push(toolNode(D.agent, {x: 0, y: 0}, "hub"));
+  let k = 0;
+  const put = (d, x, y) => { const {hub, ...data} = d; els.push({data, position: {x, y}, classes: "dot"}, E(d.id, hub, "", "thin")); };
+  for (const d of dots.filter(d => d.hub === D.agent)) { const r = Math.sqrt(75 * 75 + k * 720), a = k++ * 2.39996; put(d, r * Math.cos(a) * (narrow ? 0.85 : 1.15), r * Math.sin(a) * (narrow ? 1.15 : 0.9)); }
+  hubs.forEach((h, i) => {
+    const a = 2 * Math.PI * (i + 0.5) / hubs.length - Math.PI / 2, x = rx * Math.cos(a), y = ry * Math.sin(a), m = D.linking.find(l => l.node === h);
+    els.push({data: {id: h, kind: "tool", label: m && !tools.includes(h) ? `"${cut(m.mention, 40)}"` : brk(h)}, position: {x, y}, classes: tools.includes(h) ? "hub" : "hub name"}, E(D.agent, h, "", tools.includes(h) ? "tool" : "thin"));
+    const mine = dots.filter(d => d.hub === h), out = Math.atan2(y, x);
+    mine.forEach((d, j) => { const row = Math.floor(j / 7), n = Math.min(7, mine.length - row * 7), b = out + (j % 7 - (n - 1) / 2) * 0.42, r = 95 + row * 34; put(d, x + r * 1.25 * Math.cos(b), y + r * 0.9 * Math.sin(b)); });
+  });
+  if (on.has("cr")) { const ids = new Set(dots.map(d => d.id)); for (const c of D.crs) for (const e of c.evidence) if (ids.has(e)) els.push(E(c.id, e, "", "thin")); }
+  return els;
+}
+
+function draw() {
+  const risk = cur.mode === "risk", cr = D.crs.find(c => c.id === cur.cr);
+  const on = new Set([...document.querySelectorAll("#filters input:checked")].map(x => x.value));
+  if (on.has("code")) on.add("human review");
+  if (cy) cy.destroy();
+  cy = cytoscape({container: $("cy"), elements: risk ? riskElements(cr) : allElements(on), style: style(), minZoom: 0.12, maxZoom: 3,
+    layout: {name: "preset"}});
+  cy.on("tap", "node", ev => { cy.elements().unselect(); ev.target.select(); show(ev.target); });
+  cy.on("tap", ev => { if (ev.target === cy) { cy.elements().removeClass("faded"); risk ? showCr(cr) : showOverview(); } });
+  fit();
+}
+function fit() { cy.resize(); cy.fit(undefined, 26); if (cy.zoom() > 1.25) { cy.zoom(1.25); cy.center(); } }
+
+function evBlock(id) {
+  const e = D.evidence[id], w = esc(where(e));
+  return `<div class="ev"><div><span class="src ${esc(e.source)}">${esc(e.source)}</span> <span class="where">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${w}</a>` : w}</span></div>
+    <div class="fact">${esc(cut(fact(e), 220))}</div>${e.quote ? `<blockquote>${esc(e.quote)}</blockquote>` : ""}</div>`;
+}
+const dl = rows => "<dl>" + rows.filter(r => r[1] !== "" && r[1] != null).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + "</dl>";
+const REG = {EUAIAct: "EU AI Act", IMDA: "IMDA", IMDAMGF: "IMDA"};
+const regName = r => REG[r] || r;
+
+function showCr(c) {
+  const r = D.rules[c.rule], names = ["documentation", "code", "log"];
+  $("panel").innerHTML = `<h2>${esc(c.rule)}: ${esc(r.judul)}</h2><p class="kind">Compliance risk</p>` +
+    dl([["Target", esc(nodeName(target(c.target)))], ["Risk level", esc(c.level || "belum ada")], ["Status", esc(c.review || "hasil check otomatis")],
+        ["Hasil check", c.values ? names.map((n, i) => `${n}: ${esc(c.values[i])}`).join("<br>") : esc(c.hasil)], ["Regulasi", esc(`${regName(r.regulasi)} ${r.pasal}`)]]) +
+    (c.catatan ? `<p class="warn">${esc(c.catatan)}</p>` : "") +
+    `<h3>Evidence (${c.evidence.length})</h3>` + (c.evidence.length ? c.evidence.map(evBlock).join("") : "<p>Tidak ada evidence di source mana pun, jadi perlu dicek manusia.</p>");
+  $("panel").scrollTop = 0;
+}
+function showOverview() {
+  const n = s => Object.values(D.evidence).filter(e => e.source === s).length;
+  $("panel").innerHTML = `<h2>Semua evidence</h2><p class="kind">Klik node untuk melihat isinya.</p>` +
+    dl([["documentation", n("documentation")], ["code", n("code")], ["log", n("log")], ["compliance risk", D.crs.length], ["triple di KG", D.triple.toLocaleString("id")]]) +
+    `<p>Oval adalah agent dan tool-nya. Oval putus-putus adalah nama di documentation yang tidak cocok dengan tool mana pun. Setiap titik adalah satu evidence. Perbesar graph untuk melihat namanya.</p>` +
+    (D.na.length ? `<h3>Rule yang tidak berlaku</h3>` + D.na.map(([r, w]) => `<p><b>${esc(r)}</b> ${esc(w)}</p>`).join("") : "");
+}
+function show(n) {
+  const id = n.id(), kind = n.data("kind"), P = $("panel");
+  if (cur.mode === "all") { cy.elements().addClass("faded"); n.closedNeighborhood().removeClass("faded"); }
+  if (kind === "cr") return showCr(D.crs.find(c => c.id === id));
+  if (kind === "evidence") {
+    const e = D.evidence[id], w = esc(where(e)), m = D.linking.find(l => l.node === e.about);
+    P.innerHTML = `<h2>Evidence dari ${esc(e.source)}</h2><p class="kind">${esc(id)}</p>` +
+      dl([["Tentang", esc(m ? `"${m.mention}"` + (m.tool ? ` = ${m.tool}` : "") : nodeName(e.about))], ...e.props.map(([k, v]) => [esc(k), esc(v)]),
+          ["Asal", e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${w}</a>` : w], ["Confidence", num(e.conf)]]) +
+      (e.quote ? `<h3>Kutipan</h3><blockquote>${esc(e.quote)}</blockquote>` : "") + (e.file === "semua-file-code" ? "<p>Dicari di seluruh code dan tidak ditemukan.</p>" : "");
+  } else if (kind === "rule") {
+    const key = id.slice(5), r = D.rules[key];
+    P.innerHTML = `<h2>${esc(key)}: ${esc(r.judul)}</h2><p class="kind">Rule di catalog</p>` + dl([["Regulasi", esc(regName(r.regulasi))], ["Bagian", esc(r.pasal)], ["Yang dicek", esc(r.cek)]]);
+  } else if (kind === "file") {
+    const f = id.slice(5), list = Object.entries(D.evidence).filter(([, e]) => e.file === f);
+    P.innerHTML = `<h2>${esc(f === "semua-file-code" ? "seluruh code" : f)}</h2><p class="kind">Source, ${list.length} evidence</p>` + list.map(([k]) => evBlock(k)).join("");
+  } else if (kind === "action") {
+    const t = id.slice(4);
+    P.innerHTML = `<h2>${esc(n.data("label"))}</h2><p class="kind">Ringkasan log</p><p>${esc(t)} dipanggil ${D.actions[t].toLocaleString("id")} kali di log.</p>`;
+  } else {
+    const list = Object.entries(D.evidence).filter(([, e]) => linked(e.about) === id), names = D.linking.filter(l => l.tool === id).map(l => `"${l.mention}"`);
+    P.innerHTML = `<h2>${esc(n.data("label"))}</h2><p class="kind">${kind === "agent" ? "Agent" : "Tool"}, ${list.length} evidence</p>` +
+      dl([["Di log", D.actions[id] ? `${D.actions[id].toLocaleString("id")} action` : ""], ["Entity linking", esc(names.join(", "))]]) + list.slice(0, 40).map(([k]) => evBlock(k)).join("") +
+      (list.length > 40 ? `<p>${list.length - 40} evidence lain ada di graph.</p>` : "");
+  }
+  P.scrollTop = 0;
+}
+
+function fillList() {
+  $("list").innerHTML = D.crs.map(c => `<li><button type="button" data-cr="${esc(c.id)}" aria-current="${c.id === cur.cr}">
+    <span class="top"><b>${esc(c.rule)} ${esc(D.rules[c.rule].judul)}</b><span class="lvl ${c.level || "none"}">${esc(c.level || "belum ada")}</span></span>
+    <span class="sub">${esc(nodeName(target(c.target)))} · <code>${esc(c.hasil)}</code>${c.review ? " · " + esc(c.review) : ""}</span></button></li>`).join("");
+}
+function saveUrl() {
+  const p = new URLSearchParams({agent: cur.agent});
+  if (cur.mode === "all") p.set("mode", "all"); else if (cur.cr) p.set("cr", cur.cr);
+  history.replaceState(null, "", "?" + p);
+}
+function render() {
+  const risk = cur.mode === "risk";
+  $("m-risk").setAttribute("aria-pressed", risk); $("m-all").setAttribute("aria-pressed", !risk);
+  $("listbox").hidden = !risk; $("filters").hidden = risk; $("stage").classList.toggle("all", !risk);
+  fillList(); draw(); risk ? showCr(D.crs.find(c => c.id === cur.cr)) : showOverview(); saveUrl();
+}
+let ticket = 0;
+async function load(agent, cr) {
+  const mine = ++ticket, d = await (await fetch(`data/${agent}.json?v=${BUILD}`)).json();
+  if (mine !== ticket) return;
+  D = d; cur.agent = agent; cur.cr = D.crs.some(c => c.id === cr) ? cr : D.crs[0].id; store = null;
+  document.querySelectorAll("#agents button").forEach(b => b.setAttribute("aria-pressed", b.dataset.agent === agent));
+  $("about").innerHTML = `${esc(D.ringkas)} Source: <a href="${esc(D.repo.url)}" target="_blank" rel="noopener">${esc(D.repo.nama)}</a>. ${D.crs.length} compliance risk, ${Object.keys(D.evidence).length} evidence, ${D.triple.toLocaleString("id")} triple.`;
+  $("dl").href = `kg/${agent}.trig`; $("dl").download = `${agent}.trig`;
+  fillExamples(); render();
+}
+
+/* SPARQL di browser: Oxigraph (WebAssembly), dimuat hanya saat query pertama dijalankan. */
+let store = null, ox = null;
+function examples() {
+  const c = D.crs.find(x => x.rule === "E03" && x.evidence.length > 2) || D.crs.find(x => x.evidence.length > 2) || D.crs[0], pre = `PREFIX ac: <https://example.org/agent-compliance#>\nPREFIX ex: <${D.ex}>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\n`;
+  return [["Compliance risk dan risk level-nya", pre + "SELECT ?risk ?judul ?target ?level WHERE {\n  ?risk a ac:ComplianceRisk ;\n        ac:forRule ?rule ;\n        ac:forTarget ?target .\n  ?rule rdfs:label ?judul .\n  OPTIONAL { ?risk ac:hasRiskLevel ?level }\n}\nORDER BY DESC(BOUND(?level)) ?level ?risk"],
+    [`Evidence di balik ${c.id}`, pre + `SELECT ?evidence ?source ?lokasi ?kutipan WHERE {\n  ex:${c.id} ac:basedOn ?evidence .\n  ?evidence ac:fromSource ?source .\n  OPTIONAL { ?evidence ac:location ?lokasi }\n  OPTIONAL { ?evidence ac:quote ?kutipan }\n}`],
+    ["Jumlah evidence per source", pre + "SELECT ?source (COUNT(?evidence) AS ?jumlah) WHERE {\n  GRAPH ?source { ?evidence a ac:Evidence }\n}\nGROUP BY ?source\nORDER BY DESC(?jumlah)"]];
+}
+function fillExamples() {
+  const ex = examples();
+  $("examples").innerHTML = ex.map((e, i) => `<option value="${i}">${esc(e[0])}</option>`).join("");
+  $("q").value = ex[0][1]; $("qout").innerHTML = ""; $("qstatus").textContent = "";
+}
+async function runQuery() {
+  const out = $("qout"), st = $("qstatus"), agent = cur.agent; out.innerHTML = ""; st.textContent = "Memuat KG…"; $("run").disabled = true;
+  try {
+    if (!ox) { const m = await import("https://cdn.jsdelivr.net/npm/oxigraph@0.4.11/web.js"); await m.default(); ox = m; }
+    if (!store) { const s = new ox.Store(), t = await (await fetch(`kg/${agent}.trig?v=${BUILD}`)).text(); s.load(t, {format: "application/trig"}); store = s; }
+    const t0 = performance.now(), res = store.query($("q").value, {use_default_graph_as_union: true}), ms = Math.round(performance.now() - t0);
+    if (!Array.isArray(res)) { st.textContent = `${ms} ms`; out.textContent = String(res); return; }
+    const rows = res.map(m => m instanceof Map ? m : new Map([["subject", m.subject], ["predicate", m.predicate], ["object", m.object]]));
+    const cols = [...new Set(rows.flatMap(r => [...r.keys()]))];
+    const text = v => v == null ? "" : v.termType === "NamedNode" ? v.value.replace(D.ex, "").replace("https://example.org/agent-compliance#", "") : v.value;
+    st.textContent = `${rows.length} baris, ${ms} ms` + (rows.length > 300 ? " (300 pertama ditampilkan)" : "");
+    if (rows.length) out.innerHTML = `<table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 300).map(r => `<tr>${cols.map(c => `<td>${esc(text(r.get(c)))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  } catch (e) { st.textContent = "Gagal: " + (e.message || e); }
+  finally { $("run").disabled = false; }
+}
+
+$("agents").innerHTML = AGENTS.map(([id, n, s]) => `<button type="button" data-agent="${id}" aria-pressed="false">${n}<small>${s}</small></button>`).join("");
+$("agents").onclick = e => { const b = e.target.closest("button"); if (b) load(b.dataset.agent); };
+$("list").onclick = e => { const b = e.target.closest("button"); if (!b) return; cur.cr = b.dataset.cr; const y = $("listbox").scrollTop; render(); $("listbox").scrollTop = y; $("list").querySelector('[aria-current="true"]').focus({preventScroll: true}); };
+$("m-risk").onclick = () => { cur.mode = "risk"; render(); };
+$("m-all").onclick = () => { cur.mode = "all"; render(); };
+$("filters").onchange = () => { draw(); showOverview(); };
+$("fit").onclick = () => { cy.elements().removeClass("faded"); fit(); };
+$("run").onclick = runQuery;
+$("examples").onchange = e => { $("q").value = examples()[e.target.value][1]; runQuery(); };
+let w0 = innerWidth, timer;
+addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { if (cy && innerWidth !== w0) { w0 = innerWidth; draw(); } }, 200); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => cy && cy.style(style()));
+const start = params.get("agent");
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => load(AGENTS.some(a => a[0] === start) ? start : "agent-kredit", params.get("cr")))
+  .catch(e => { $("panel").textContent = "Gagal memuat data: " + e.message; });
+</script>
+</body>
+</html>

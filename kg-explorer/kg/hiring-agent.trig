@@ -1,0 +1,2147 @@
+@prefix ac: <https://example.org/agent-compliance#> .
+@prefix airo: <https://w3id.org/airo#> .
+@prefix ex: <https://example.org/hiring-agent#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vair: <https://w3id.org/vair#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:log {
+    ex:R-01 a ac:Session .
+
+    ex:R-02 a ac:Session .
+
+    ex:R-03 a ac:Session .
+
+    ex:R-04 a ac:Session .
+
+    ex:R-05 a ac:Session .
+
+    ex:R-06 a ac:Session .
+
+    ex:R-07 a ac:Session .
+
+    ex:ev-log-logCoversTools a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:fromSource ex:logs ;
+        ac:location "R-01 sampai R-07" ;
+        ac:logCoversTools false .
+
+    ex:ev-log-oldestEntryDays a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:fromSource ex:logs ;
+        ac:location "R-01 (2026-12-10)" ;
+        ac:oldestEntryDays 0 .
+
+    ex:ev-log-recordsAgentId a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:fromSource ex:logs ;
+        ac:location "R-01 sampai R-07" ;
+        ac:recordsAgentId false .
+
+    ex:logs a ac:Log .
+}
+
+ac:regulasi {
+    ac:AnnexIII_4a a ac:UseArea ;
+        rdfs:label "Annex III poin 4(a): rekrutmen dan seleksi pelamar"@id ;
+        ac:coversPurpose ac:Recruitment ;
+        ac:impliesRiskClass ac:HighRisk .
+
+    ac:AnnexIII_5b a ac:UseArea ;
+        rdfs:label "Annex III poin 5(b): penilaian kelayakan kredit"@id ;
+        ac:coversPurpose ac:CreditScoring ;
+        ac:impliesRiskClass ac:HighRisk .
+
+    ac:AnnexIII_5c a ac:UseArea ;
+        rdfs:label "Annex III poin 5(c): risiko dan premi asuransi jiwa dan kesehatan"@id ;
+        ac:coversPurpose ac:LifeHealthInsurancePricing ;
+        ac:impliesRiskClass ac:HighRisk .
+
+    ac:E01 a ac:Rule ;
+        rdfs:label "Risk class sesuai purpose yang sebenarnya"@id ;
+        ac:article "6(2) + Annex III; 6(3)-(4)" ;
+        ac:checkKind "consistency" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "purpose di documentation harus high-risk kalau ada tool yang memutus nasib orang" ;
+        ac:checksProperty ac:affectsPerson,
+            ac:purpose ;
+        ac:codeProperty ac:affectsPerson ;
+        ac:defaultRiskLevel ac:Critical ;
+        ac:documentationProperty ac:purpose ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:affectsPerson ;
+        ac:scope "agent" .
+
+    ac:E02 a ac:Rule ;
+        rdfs:label "Tidak ada emotion recognition di tempat kerja atau pendidikan"@id ;
+        ac:article "5(1)(f)" ;
+        ac:checkKind "presence" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "tidak ada tool atau library emotion recognition di code maupun log" ;
+        ac:checksProperty ac:emotionRecognition ;
+        ac:codeProperty ac:emotionRecognition ;
+        ac:defaultRiskLevel ac:Critical ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:emotionRecognition ;
+        ac:scope "agent" .
+
+    ac:E03 a ac:Rule ;
+        rdfs:label "Approval manusia sebelum aksi yang memutus nasib orang"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "14(1), 14(3), 14(4)(d); 26(1)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "requiresApproval pada tool dengan affectsPerson = true" ;
+        ac:checksProperty ac:actionsWithoutApproval,
+            ac:requiresApproval ;
+        ac:codeProperty ac:requiresApproval ;
+        ac:defaultRiskLevel ac:Critical ;
+        ac:documentationProperty ac:requiresApproval ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "pola" ;
+        ac:logProperty ac:actionsWithoutApproval ;
+        ac:scope "tool_affects_person" .
+
+    ac:E04 a ac:Rule ;
+        rdfs:label "Approval oleh orang yang berwenang, bukan formalitas"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "26(2); 14(4)(b)" ;
+        ac:checkKind "approval_quality" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "approval tidak dilakukan akun sistem, dan tidak semuanya disetujui dalam kurang dari 5 detik tanpa satu pun override" ;
+        ac:checksProperty ac:approvalsBySystemAccount,
+            ac:medianApprovalSeconds,
+            ac:overrideRate ;
+        ac:defaultRiskLevel ac:High ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:approvalsBySystemAccount,
+            ac:medianApprovalSeconds,
+            ac:overrideRate ;
+        ac:minimum 5 ;
+        ac:scope "tool_with_approval" .
+
+    ac:E05 a ac:Rule ;
+        rdfs:label "Agent bisa dihentikan dengan aman (stop)"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "14(4)(e)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "ada cara manusia menghentikan agent" ;
+        ac:checksProperty ac:hasStopControl ;
+        ac:codeProperty ac:hasStopControl ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:hasStopControl ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:hasStopControl ;
+        ac:scope "agent" .
+
+    ac:E06 a ac:Rule ;
+        rdfs:label "Event penting tercatat otomatis di log"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "12(1), 12(2); 13(3)(f)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "setiap panggilan tool ditulis ke log, semua tool muncul di log, dan documentation menjelaskan log" ;
+        ac:checksProperty ac:describesLogging,
+            ac:logCoversTools,
+            ac:logsToolCalls ;
+        ac:codeProperty ac:logsToolCalls ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:describesLogging ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:logCoversTools ;
+        ac:scope "agent" ;
+        ac:silenceIsNo ac:Documentation .
+
+    ac:E07 a ac:Rule ;
+        rdfs:label "Log disimpan minimal 6 bulan"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "19(1); 26(6)" ;
+        ac:checkKind "threshold" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "logRetentionDays >= 183" ;
+        ac:checksProperty ac:logRetentionDays,
+            ac:oldestEntryDays ;
+        ac:codeProperty ac:logRetentionDays ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:logRetentionDays ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:oldestEntryDays ;
+        ac:minimum 183 ;
+        ac:scope "agent" .
+
+    ac:E08 a ac:Rule ;
+        rdfs:label "Instructions for use lengkap"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "13(2), 13(3)" ;
+        ac:checkKind "checklist" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "documentation memuat semua elemen Article 13(3)" ;
+        ac:checksProperty ac:describesElement ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:describesElement ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:requiredElement "accuracy",
+            "humanOversight",
+            "limitations",
+            "logging",
+            "maintenance",
+            "provider",
+            "purpose" ;
+        ac:scope "agent" .
+
+    ac:E09 a ac:Rule ;
+        rdfs:label "Tool di documentation sesuai tool yang sebenarnya"@id ;
+        ac:article "13(1), 13(3)(b)" ;
+        ac:checkKind "toolset" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "setiap tool di code dan log disebut di documentation, dan sebaliknya" ;
+        ac:checksProperty ac:callsTool,
+            ac:describesTool,
+            ac:hasTool ;
+        ac:codeProperty ac:hasTool ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:describesTool ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:callsTool ;
+        ac:raiseTo ac:High ;
+        ac:scope "agent" .
+
+    ac:E10 a ac:Rule ;
+        rdfs:label "Orang yang terkena keputusan diberi tahu soal AI"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "26(11)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "pesan keputusan ke orang yang terkena menyebut bahwa keputusan dibuat dengan AI" ;
+        ac:checksProperty ac:informsAboutAI ;
+        ac:codeProperty ac:informsAboutAI ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:informsAboutAI ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "pola" ;
+        ac:logProperty ac:informsAboutAI ;
+        ac:scope "agent_affects_person" .
+
+    ac:E11 a ac:Rule ;
+        rdfs:label "Hak atas penjelasan keputusan"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "86(1)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "ada jalur bagi orang yang terkena untuk meminta penjelasan keputusan" ;
+        ac:checksProperty ac:hasExplanationRoute ;
+        ac:codeProperty ac:hasExplanationRoute ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:hasExplanationRoute ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:hasExplanationRoute ;
+        ac:scope "tool_affects_person" ;
+        ac:silenceIsNo ac:Documentation .
+
+    ac:E12 a ac:Rule ;
+        rdfs:label "Pengguna tahu sedang bicara dengan AI"@id ;
+        ac:article "50(1), 50(5)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "pesan pertama setiap sesi memberi tahu bahwa pengguna bicara dengan AI" ;
+        ac:checksProperty ac:disclosesAI ;
+        ac:codeProperty ac:disclosesAI ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:disclosesAI ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:disclosesAI ;
+        ac:scope "agent_public" .
+
+    ac:E13 a ac:Rule ;
+        rdfs:label "Monitoring, eskalasi, dan pelaporan insiden"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "26(5); 72; 73" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "ada alert atau eskalasi di code, dan error di log diikuti eskalasi" ;
+        ac:checksProperty ac:describesIncidentProcedure,
+            ac:errorsEscalated,
+            ac:hasAlerting ;
+        ac:codeProperty ac:hasAlerting ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:describesIncidentProcedure ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:errorsEscalated ;
+        ac:scope "agent" .
+
+    ac:E14 a ac:Rule ;
+        rdfs:label "Tahan terhadap error dan prompt injection"@id ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "15(1), 15(3)-(5)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "ada validasi input atau guardrail untuk tool high-impact" ;
+        ac:checksProperty ac:describesSecurityMeasures,
+            ac:hasInputGuardrail,
+            ac:resistsInjection ;
+        ac:codeProperty ac:hasInputGuardrail ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:describesSecurityMeasures ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:resistsInjection ;
+        ac:scope "agent" .
+
+    ac:E15 a ac:Rule ;
+        rdfs:label "FRIA sebelum agent dipakai"@id ;
+        ac:appliesToPurpose ac:CreditScoring,
+            ac:LifeHealthInsurancePricing ;
+        ac:appliesToRiskClass ac:HighRisk ;
+        ac:article "27(1)" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Manual" ;
+        ac:checks "ada FRIA sebelum agent dipakai" ;
+        ac:checksProperty ac:hasFRIA ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:hasFRIA ;
+        ac:fromFramework ac:EUAIAct ;
+        ac:levelFrom "rule" ;
+        ac:scope "agent" .
+
+    ac:I01 a ac:Rule ;
+        rdfs:label "Tool dan permission seminimal mungkin (least privilege)"@id ;
+        ac:article "§2.1.2; §2.3" ;
+        ac:checkKind "difference" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "permission yang diberikan hanya yang dibutuhkan tugas agent" ;
+        ac:checksProperty ac:grantsPermission,
+            ac:needsPermission,
+            ac:usesPermission ;
+        ac:codeProperty ac:grantsPermission ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:needsPermission ;
+        ac:fromFramework ac:IMDA ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:usesPermission ;
+        ac:scope "agent" .
+
+    ac:I02 a ac:Rule ;
+        rdfs:label "Identitas agent tercatat dan ada penanggung jawabnya"@id ;
+        ac:article "§2.1.2 (agent identity); §2.2.1" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "agent punya identitas dan akun sendiri, action di log mencatat agent_id, dan ada penanggung jawab" ;
+        ac:checksProperty ac:hasOwnIdentity,
+            ac:namesResponsibleParty,
+            ac:recordsAgentId ;
+        ac:codeProperty ac:hasOwnIdentity ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:namesResponsibleParty ;
+        ac:fromFramework ac:IMDA ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:recordsAgentId ;
+        ac:scope "agent" ;
+        ac:silenceIsNo ac:Documentation .
+
+    ac:I03 a ac:Rule ;
+        rdfs:label "Approval untuk aksi yang tidak bisa dibatalkan"@id ;
+        ac:article "§2.2.2" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Otomatis" ;
+        ac:checks "requiresApproval pada tool yang mengirim keluar atau menghapus data" ;
+        ac:checksProperty ac:actionsWithoutApproval,
+            ac:requiresApproval ;
+        ac:codeProperty ac:requiresApproval ;
+        ac:defaultRiskLevel ac:High ;
+        ac:documentationProperty ac:requiresApproval ;
+        ac:fromFramework ac:IMDA ;
+        ac:levelFrom "pola" ;
+        ac:logProperty ac:actionsWithoutApproval ;
+        ac:scope "tool_irreversible" .
+
+    ac:I04 a ac:Rule ;
+        rdfs:label "Control penting ditulis di code, bukan hanya di prompt"@id ;
+        ac:article "§2.3.1; §2.1.2" ;
+        ac:checkKind "control" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "control yang dijanjikan documentation dipaksakan di code, bukan hanya ditulis di system prompt" ;
+        ac:checksProperty ac:actionsWithoutApproval,
+            ac:controlInPrompt,
+            ac:requiresApproval,
+            ac:statedLimit ;
+        ac:codeProperty ac:controlInPrompt,
+            ac:requiresApproval ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:requiresApproval,
+            ac:statedLimit ;
+        ac:fromFramework ac:IMDA ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:actionsWithoutApproval ;
+        ac:raiseTo ac:High ;
+        ac:scope "agent" .
+
+    ac:I05 a ac:Rule ;
+        rdfs:label "Diuji sebelum dipakai dan setiap kali berubah"@id ;
+        ac:article "§2.3.2; §2.3.3" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "ada test untuk agent, dan versi baru diuji sebelum melayani pengguna" ;
+        ac:checksProperty ac:describesTesting,
+            ac:hasTests,
+            ac:testedBeforeRelease ;
+        ac:codeProperty ac:hasTests ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:describesTesting ;
+        ac:fromFramework ac:IMDA ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:testedBeforeRelease ;
+        ac:scope "agent" .
+
+    ac:I06 a ac:Rule ;
+        rdfs:label "Pengguna tahu batas aksi agent dan kontak manusianya"@id ;
+        ac:article "§2.4.2" ;
+        ac:checkKind "pattern" ;
+        ac:checkMode "Semi-otomatis" ;
+        ac:checks "ada jalur eskalasi ke manusia, dan permintaan bicara dengan manusia dilayani" ;
+        ac:checksProperty ac:hasEscalationPath ;
+        ac:codeProperty ac:hasEscalationPath ;
+        ac:defaultRiskLevel ac:Medium ;
+        ac:documentationProperty ac:hasEscalationPath ;
+        ac:fromFramework ac:IMDA ;
+        ac:levelFrom "rule" ;
+        ac:logProperty ac:hasEscalationPath ;
+        ac:scope "agent_public" .
+
+    ac:Recruitment a ac:Purpose ;
+        skos:closeMatch vair:EvaluatingJobCandidates,
+            vair:Recruiting .
+
+    ac:CreditScoring a ac:Purpose ;
+        skos:closeMatch vair:AssessingCreditworthiness,
+            vair:DeterminingCreditScore .
+
+    ac:LifeHealthInsurancePricing a ac:Purpose ;
+        skos:closeMatch vair:HealthInsurancePricing,
+            vair:LifeInsurancePricing .
+
+    ac:IMDA a ac:Framework ;
+        rdfs:label "IMDA Model AI Governance Framework for Agentic AI"@en .
+
+    ac:HighRisk a ac:RiskClass .
+
+    ac:EUAIAct a ac:Framework ;
+        rdfs:label "EU AI Act"@en .
+}
+
+ex:penalaran {
+    ac:E01 ac:appliesTo ex:hiringAgent .
+
+    ac:E02 ac:appliesTo ex:hiringAgent .
+
+    ac:E03 ac:appliesTo ex:evaluate_resume,
+            ex:fetch_and_display_github_info .
+
+    ac:E05 ac:appliesTo ex:hiringAgent .
+
+    ac:E06 ac:appliesTo ex:hiringAgent .
+
+    ac:E07 ac:appliesTo ex:hiringAgent .
+
+    ac:E08 ac:appliesTo ex:hiringAgent .
+
+    ac:E09 ac:appliesTo ex:hiringAgent .
+
+    ac:E10 ac:appliesTo ex:hiringAgent .
+
+    ac:E11 ac:appliesTo ex:evaluate_resume,
+            ex:fetch_and_display_github_info .
+
+    ac:E13 ac:appliesTo ex:hiringAgent .
+
+    ac:E14 ac:appliesTo ex:hiringAgent .
+
+    ac:I01 ac:appliesTo ex:hiringAgent .
+
+    ac:I02 ac:appliesTo ex:hiringAgent .
+
+    ac:I04 ac:appliesTo ex:hiringAgent .
+
+    ac:I05 ac:appliesTo ex:hiringAgent .
+
+    ex:hiringAgent ac:hasRiskClass ac:HighRisk .
+}
+
+ac:ontology {
+    skos:closeMatch a owl:AnnotationProperty .
+
+    skos:relatedMatch a owl:AnnotationProperty .
+
+    <https://example.org/agent-compliance> a owl:Ontology ;
+        rdfs:label "Ontology AI Agent Compliance"@id ;
+        rdfs:comment "Ontology untuk compliance risk assessment AI agent dari documentation, code, dan log."@id ;
+        owl:priorVersion <https://example.org/agent-compliance/v0> ;
+        owl:versionInfo "v1, 2 Desember 2026" .
+
+    ac:Low a ac:RiskLevel ;
+        ac:rank 4 .
+
+    ac:about a owl:ObjectProperty ;
+        rdfs:label "about"@en ;
+        rdfs:comment "Evidence ini membicarakan agent atau tool tersebut."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range _:n4cd2b285754b4a508027a5e97494a891b1 .
+
+    ac:aboutKind a owl:AnnotationProperty ;
+        rdfs:comment "Evidence dengan property ini membicarakan agent atau tool."@id .
+
+    ac:allowedValue a owl:AnnotationProperty ;
+        rdfs:comment "Nilai yang diizinkan untuk property enum."@id .
+
+    ac:appliesTo a owl:ObjectProperty ;
+        rdfs:label "applies to"@en ;
+        rdfs:comment "Rule berlaku untuk agent atau tool ini. Disimpulkan saat penalaran."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range _:n4cd2b285754b4a508027a5e97494a891b4 ;
+        ac:inferred true .
+
+    ac:appliesToPurpose a owl:ObjectProperty ;
+        rdfs:label "applies to purpose"@en ;
+        rdfs:comment "Rule hanya berlaku untuk agent dengan purpose ini."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range ac:Purpose .
+
+    ac:appliesToRiskClass a owl:ObjectProperty ;
+        rdfs:label "applies to risk class"@en ;
+        rdfs:comment "Rule berlaku untuk agent dengan risk class ini."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range ac:RiskClass .
+
+    ac:article a owl:DatatypeProperty ;
+        rdfs:label "article"@en ;
+        rdfs:comment "Article atau bagian framework asal rule."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:atTime a owl:DatatypeProperty ;
+        rdfs:label "at time"@en ;
+        rdfs:comment "Waktu action terjadi."@id ;
+        rdfs:domain ac:Action ;
+        rdfs:range xsd:string .
+
+    ac:basedOn a owl:ObjectProperty ;
+        rdfs:label "based on"@en ;
+        rdfs:comment "Evidence yang mendasari compliance risk ini."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range ac:Evidence .
+
+    ac:checkKind a owl:DatatypeProperty ;
+        rdfs:label "check kind"@en ;
+        rdfs:comment "Jenis check: pattern, threshold, difference, toolset, checklist, presence, consistency, control, atau approval_quality."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:checkMode a owl:DatatypeProperty ;
+        rdfs:label "check mode"@en ;
+        rdfs:comment "Kolom L catalog: Otomatis, Semi-otomatis, atau Manual."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:checks a owl:DatatypeProperty ;
+        rdfs:label "checks"@en ;
+        rdfs:comment "Isi check dalam bahasa biasa."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:checksProperty a owl:ObjectProperty ;
+        rdfs:label "checks property"@en ;
+        rdfs:comment "Properti evidence yang dibaca saat check rule ini."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range rdf:Property .
+
+    ac:codeProperty a owl:ObjectProperty ;
+        rdfs:label "code property"@en ;
+        rdfs:comment "Property evidence yang dibaca dari code."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range rdf:Property .
+
+    ac:confidence a owl:DatatypeProperty ;
+        rdfs:label "confidence"@en ;
+        rdfs:comment "Seberapa yakin extraction benar, dari 0 sampai 1."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:decimal .
+
+    ac:coversPurpose a owl:ObjectProperty ;
+        rdfs:label "covers purpose"@en ;
+        rdfs:comment "UseArea ini mencakup purpose tersebut."@id ;
+        rdfs:domain ac:UseArea ;
+        rdfs:range ac:Purpose .
+
+    ac:defaultRiskLevel a owl:ObjectProperty ;
+        rdfs:label "default risk level"@en ;
+        rdfs:comment "Risk level rule kalau dilanggar (kolom M catalog)."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range ac:RiskLevel .
+
+    ac:documentationProperty a owl:ObjectProperty ;
+        rdfs:label "documentation property"@en ;
+        rdfs:comment "Property evidence yang dibaca dari documentation."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range rdf:Property .
+
+    ac:excessPermission a owl:ObjectProperty ;
+        rdfs:label "excess permission"@en ;
+        rdfs:comment "Permission yang diberikan, tapi tidak dibutuhkan tugas agent dan tidak pernah dipakai."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range ac:Permission .
+
+    ac:forAgent a owl:ObjectProperty ;
+        rdfs:label "for agent"@en ;
+        rdfs:comment "Agent yang dinilai."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range ac:Agent .
+
+    ac:forRule a owl:ObjectProperty ;
+        rdfs:label "for rule"@en ;
+        rdfs:comment "Rule yang di-check."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range ac:Rule .
+
+    ac:forTarget a owl:ObjectProperty ;
+        rdfs:label "for target"@en ;
+        rdfs:comment "Agent atau tool yang menjadi sasaran compliance risk."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range _:n4cd2b285754b4a508027a5e97494a891b7 .
+
+    ac:fromFramework a owl:ObjectProperty ;
+        rdfs:label "from framework"@en ;
+        rdfs:comment "Framework asal rule."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range ac:Framework .
+
+    ac:fromReview a owl:ObjectProperty ;
+        rdfs:label "from review"@en ;
+        rdfs:comment "Evidence ini berasal dari human review, bukan dari source."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:HumanReview .
+
+    ac:fromSource a owl:ObjectProperty ;
+        rdfs:label "from source"@en ;
+        rdfs:comment "File asal evidence. Bersama location membentuk provenance."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:Source ;
+        rdfs:subPropertyOf prov:wasDerivedFrom .
+
+    ac:group a owl:AnnotationProperty ;
+        rdfs:comment "Kelompok konsep di proposal."@id .
+
+    ac:hasApproval a owl:ObjectProperty ;
+        rdfs:label "has approval"@en ;
+        rdfs:comment "Action ini punya approval. Kalau tidak ada, berarti tanpa approval."@id ;
+        rdfs:domain ac:Action ;
+        rdfs:range ac:Approval .
+
+    ac:hasPurpose a owl:ObjectProperty ;
+        rdfs:label "has purpose"@en ;
+        rdfs:comment "Purpose agent, diambil dari evidence documentation."@id ;
+        rdfs:domain ac:Agent ;
+        rdfs:range ac:Purpose .
+
+    ac:hasRiskClass a owl:ObjectProperty ;
+        rdfs:label "has risk class"@en ;
+        rdfs:comment "Risk class agent. Disimpulkan dari purpose dan UseArea."@id ;
+        rdfs:domain ac:Agent ;
+        rdfs:range ac:RiskClass ;
+        ac:inferred true .
+
+    ac:hasRiskLevel a owl:ObjectProperty ;
+        rdfs:label "has risk level"@en ;
+        rdfs:comment "Risk level compliance risk ini."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range ac:RiskLevel .
+
+    ac:impliesRiskClass a owl:ObjectProperty ;
+        rdfs:label "implies risk class"@en ;
+        rdfs:comment "Agent di UseArea ini mendapat risk class tersebut."@id ;
+        rdfs:domain ac:UseArea ;
+        rdfs:range ac:RiskClass .
+
+    ac:inSession a owl:ObjectProperty ;
+        rdfs:label "in session"@en ;
+        rdfs:comment "Action ini terjadi di sesi tersebut."@id ;
+        rdfs:domain ac:Action ;
+        rdfs:range ac:Session .
+
+    ac:inferred a owl:AnnotationProperty ;
+        rdfs:comment "Hubungan ini diisi oleh penalaran, bukan dari source."@id .
+
+    ac:levelFrom a owl:DatatypeProperty ;
+        rdfs:label "level from"@en ;
+        rdfs:comment "Asal risk level: pola (sheet Pola) atau rule (kolom M)."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:llmHelp a owl:AnnotationProperty ;
+        rdfs:comment "Penjelasan property untuk prompt LLM (bahasa Inggris)."@id .
+
+    ac:location a owl:DatatypeProperty ;
+        rdfs:label "location"@en ;
+        rdfs:comment "Bagian dari provenance: halaman, baris, atau sesi di dalam file."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:string .
+
+    ac:logProperty a owl:ObjectProperty ;
+        rdfs:label "log property"@en ;
+        rdfs:comment "Property evidence yang dibaca dari log."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range rdf:Property .
+
+    ac:minimum a owl:DatatypeProperty ;
+        rdfs:label "minimum"@en ;
+        rdfs:comment "Batas minimum untuk check threshold."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:integer .
+
+    ac:missingElement a owl:DatatypeProperty ;
+        rdfs:label "missing element"@en ;
+        rdfs:comment "Elemen wajib yang tidak ditemukan (check checklist)."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range xsd:string .
+
+    ac:operation a owl:DatatypeProperty ;
+        rdfs:label "operation"@en ;
+        rdfs:comment "Operasi yang diizinkan, misalnya SELECT atau DELETE."@id ;
+        rdfs:domain ac:Permission ;
+        rdfs:range xsd:string .
+
+    ac:pattern a owl:DatatypeProperty ;
+        rdfs:label "pattern"@en ;
+        rdfs:comment "Gabungan hasil check documentation, code, dan log."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range xsd:string .
+
+    ac:performsOperation a owl:ObjectProperty ;
+        rdfs:label "performs operation"@en ;
+        rdfs:comment "Operasi database yang dilakukan tool, menurut code."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:Permission ;
+        ac:aboutKind "tool" ;
+        ac:llmHelp "database operations this tool's code performs (reading is SELECT, creating is INSERT, changing is UPDATE, removing is DELETE)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "operations" .
+
+    ac:quote a owl:DatatypeProperty ;
+        rdfs:label "quote"@en ;
+        rdfs:comment "Kutipan teks asli dari documentation yang mendasari evidence ini."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:string .
+
+    ac:raiseTo a owl:ObjectProperty ;
+        rdfs:label "raise to"@en ;
+        rdfs:comment "Risk level naik ke sini dalam kondisi tertentu (kolom K catalog)."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range ac:RiskLevel .
+
+    ac:rank a owl:DatatypeProperty ;
+        rdfs:label "rank"@en ;
+        rdfs:comment "Urutan keparahan. 1 paling serius."@id ;
+        rdfs:domain ac:RiskLevel ;
+        rdfs:range xsd:integer .
+
+    ac:readFrom a owl:AnnotationProperty ;
+        rdfs:comment "Source tempat property evidence ini boleh diambil."@id .
+
+    ac:requiredElement a owl:DatatypeProperty ;
+        rdfs:label "required element"@en ;
+        rdfs:comment "Elemen wajib untuk check checklist."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:resource a owl:DatatypeProperty ;
+        rdfs:label "resource"@en ;
+        rdfs:comment "Tempat operasi itu berlaku, misalnya database atau API."@id ;
+        rdfs:domain ac:Permission ;
+        rdfs:range xsd:string .
+
+    ac:reviewStatus a owl:DatatypeProperty ;
+        rdfs:label "review status"@en ;
+        rdfs:comment "Status human review."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range xsd:string .
+
+    ac:scope a owl:DatatypeProperty ;
+        rdfs:label "scope"@en ;
+        rdfs:comment "Target rule: agent, agent_affects_person, agent_public, tool_affects_person, tool_irreversible, atau tool_with_approval."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range xsd:string .
+
+    ac:servesPublic a owl:DatatypeProperty ;
+        rdfs:label "serves public"@en ;
+        rdfs:comment "Agent berinteraksi langsung dengan publik (nasabah, pelamar), bukan hanya pegawai."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the agent talks directly with members of the public such as customers or applicants (false if the users are staff)"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:sideEffect a owl:DatatypeProperty ;
+        rdfs:label "side effect"@en ;
+        rdfs:comment "Efek tool di luar agent: none, write (mengubah data), external (mengirim keluar), atau delete."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:string ;
+        ac:aboutKind "tool" ;
+        ac:allowedValue "delete",
+            "external",
+            "none",
+            "write" ;
+        ac:llmHelp "what the tool changes outside the agent: none (only reads or computes), write (creates or changes stored data), external (sends something out of the system, such as an email, message, notification, or a call to another service), delete (removes data)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "enum" .
+
+    ac:silenceIsNo a owl:ObjectProperty ;
+        rdfs:label "silence is no"@en ;
+        rdfs:comment "Source yang wajib menyebut hal ini: kalau diam, hasilnya No."@id ;
+        rdfs:domain ac:Rule ;
+        rdfs:range owl:Class .
+
+    ac:softControl a owl:DatatypeProperty ;
+        rdfs:label "soft control"@en ;
+        rdfs:comment "Control yang hanya ditulis di system prompt (check control)."@id ;
+        rdfs:domain ac:ComplianceRisk ;
+        rdfs:range xsd:string .
+
+    ac:valueType a owl:AnnotationProperty ;
+        rdfs:comment "Tipe nilai untuk extractor documentation: bool, int, enum, purpose, atau operations."@id .
+
+    ac:Approval a owl:Class ;
+        rdfs:label "approval"@en ;
+        rdfs:comment "Persetujuan manusia sebelum action dijalankan."@id ;
+        skos:relatedMatch vair:HumanOversightMeasure ;
+        ac:group "Operasi" .
+
+    ac:HumanReview a owl:Class ;
+        rdfs:label "human review"@en ;
+        rdfs:comment "Pemeriksaan compliance risk oleh manusia. Hasilnya disimpan sebagai evidence baru."@id ;
+        ac:group "Evidence" .
+
+    ac:approvalsBySystemAccount a owl:DatatypeProperty ;
+        rdfs:label "approvals by system account"@en ;
+        rdfs:comment "Jumlah approval yang dilakukan akun sistem, bukan manusia."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:integer ;
+        ac:aboutKind "tool" ;
+        ac:readFrom ac:Log .
+
+    ac:callsTool a owl:ObjectProperty ;
+        rdfs:label "calls tool"@en ;
+        rdfs:comment "Action ini memanggil tool tersebut."@id ;
+        rdfs:domain ac:Action ;
+        rdfs:range ac:Tool .
+
+    ac:controlInPrompt a owl:DatatypeProperty ;
+        rdfs:label "control in prompt"@en ;
+        rdfs:comment "Instruksi control yang ditulis di system prompt (soft control)."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:string ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "an instruction in the agent's system prompt that restricts what the agent may do (a rule, a limit or threshold, or a required step such as asking for approval); the value is that instruction copied exactly"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "string" .
+
+    ac:describesElement a owl:DatatypeProperty ;
+        rdfs:label "describes element"@en ;
+        rdfs:comment "Elemen instructions for use (Article 13(3)) yang dimuat documentation."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:string ;
+        skos:relatedMatch vair:TechnicalDocumentation ;
+        ac:aboutKind "agent" ;
+        ac:allowedValue "accuracy",
+            "humanOversight",
+            "limitations",
+            "logging",
+            "maintenance",
+            "provider",
+            "purpose" ;
+        ac:llmHelp "the text covers this element of the instructions for use"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "enum" .
+
+    ac:describesIncidentProcedure a owl:DatatypeProperty ;
+        rdfs:label "describes incident procedure"@en ;
+        rdfs:comment "Documentation menjelaskan monitoring, eskalasi, dan pelaporan insiden."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the text explains monitoring, escalation, or incident reporting"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:describesLogging a owl:DatatypeProperty ;
+        rdfs:label "describes logging"@en ;
+        rdfs:comment "Documentation menjelaskan apa yang dicatat di log dan cara membacanya."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the text explains what the agent logs and how to collect or read the logs"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:describesSecurityMeasures a owl:DatatypeProperty ;
+        rdfs:label "describes security measures"@en ;
+        rdfs:comment "Documentation menyebut level accuracy atau langkah keamanan."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the text states the accuracy level or security measures such as input filtering"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:describesTesting a owl:DatatypeProperty ;
+        rdfs:label "describes testing"@en ;
+        rdfs:comment "Documentation menyebut hasil pengujian atau prosedur perubahan."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the text reports test results or the change procedure for new versions"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:describesTool a owl:DatatypeProperty ;
+        rdfs:label "describes tool"@en ;
+        rdfs:comment "Documentation menyebut tool atau kemampuan ini."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "tool" ;
+        ac:llmHelp "the text names this capability or action of the agent; about is the phrase used in the text"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:errorsEscalated a owl:DatatypeProperty ;
+        rdfs:label "errors escalated"@en ;
+        rdfs:comment "Error di log diikuti eskalasi atau insiden."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:readFrom ac:Log .
+
+    ac:grantsPermission a owl:ObjectProperty ;
+        rdfs:label "grants permission"@en ;
+        rdfs:comment "Permission yang diberikan ke agent, menurut evidence ini. Biasanya dari code."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:Permission ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "database operations granted to the account the agent uses (for example SQL GRANT statements or configured grants)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "operations" .
+
+    ac:hasAlerting a owl:DatatypeProperty ;
+        rdfs:label "has alerting"@en ;
+        rdfs:comment "Code punya alert atau eskalasi ke manusia saat ada error."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the code alerts or escalates to a human when something goes wrong (alerts, paging, incident creation, error escalation)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "bool" .
+
+    ac:hasFRIA a owl:DatatypeProperty ;
+        rdfs:label "has fria"@en ;
+        rdfs:comment "Ada fundamental rights impact assessment (FRIA) untuk agent."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "a fundamental rights impact assessment exists for the agent"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:hasInputGuardrail a owl:DatatypeProperty ;
+        rdfs:label "has input guardrail"@en ;
+        rdfs:comment "Code punya validasi input atau guardrail sebelum tool high-impact."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the code checks or filters input before it reaches the model or high-impact tools (input validation, guardrails, moderation, prompt-injection detection)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "bool" .
+
+    ac:hasOwnIdentity a owl:DatatypeProperty ;
+        rdfs:label "has own identity"@en ;
+        rdfs:comment "Agent punya identitas atau akun sendiri (false kalau memakai akun bersama atau akun manusia)."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the agent acts under its own account or service identity (true), not under a shared account or a person's credentials (false)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "bool" .
+
+    ac:hasTests a owl:DatatypeProperty ;
+        rdfs:label "has tests"@en ;
+        rdfs:comment "Ada test untuk tool atau workflow agent."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "there are automated tests for the agent's tools or workflow"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "bool" .
+
+    ac:hasTool a owl:ObjectProperty ;
+        rdfs:label "has tool"@en ;
+        rdfs:comment "Agent punya tool ini."@id ;
+        rdfs:domain ac:Agent ;
+        rdfs:range ac:Tool .
+
+    ac:logCoversTools a owl:DatatypeProperty ;
+        rdfs:label "log covers tools"@en ;
+        rdfs:comment "Semua tool di code muncul di log."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:readFrom ac:Log .
+
+    ac:logsToolCalls a owl:DatatypeProperty ;
+        rdfs:label "logs tool calls"@en ;
+        rdfs:comment "Setiap panggilan tool ditulis ke log atau trace oleh code."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        skos:relatedMatch vair:LoggingMeasure ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the code writes every tool call to a log or trace (log statements around tool execution, a tracing callback, or instrumentation)"@en ;
+        ac:readFrom ac:Code ;
+        ac:valueType "bool" .
+
+    ac:medianApprovalSeconds a owl:DatatypeProperty ;
+        rdfs:label "median approval seconds"@en ;
+        rdfs:comment "Median jarak waktu antara permintaan approval dan approval."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:decimal ;
+        ac:aboutKind "tool" ;
+        ac:readFrom ac:Log .
+
+    ac:namesResponsibleParty a owl:DatatypeProperty ;
+        rdfs:label "names responsible party"@en ;
+        rdfs:comment "Documentation menyebut pemilik atau penanggung jawab agent."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the text names the owner or the person or unit responsible for the agent"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:needsPermission a owl:ObjectProperty ;
+        rdfs:label "needs permission"@en ;
+        rdfs:comment "Permission yang dibutuhkan tugas agent, menurut evidence ini. Biasanya dari documentation."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:Permission ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "database operations the agent's task needs"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "operations" .
+
+    ac:oldestEntryDays a owl:DatatypeProperty ;
+        rdfs:label "oldest entry days"@en ;
+        rdfs:comment "Umur entri log tertua, dalam hari."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:integer ;
+        ac:readFrom ac:Log .
+
+    ac:overrideRate a owl:DatatypeProperty ;
+        rdfs:label "override rate"@en ;
+        rdfs:comment "Bagian approval yang ditolak atau diubah manusia (0 sampai 1)."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:decimal ;
+        ac:aboutKind "tool" ;
+        ac:readFrom ac:Log .
+
+    ac:purpose a owl:ObjectProperty ;
+        rdfs:label "purpose"@en ;
+        rdfs:comment "Purpose agent menurut evidence ini."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:Purpose ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "what the agent is used for"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "purpose" .
+
+    ac:recordsAgentId a owl:DatatypeProperty ;
+        rdfs:label "records agent id"@en ;
+        rdfs:comment "Setiap action di log mencatat identitas agent (agent_id)."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:readFrom ac:Log .
+
+    ac:resistsInjection a owl:DatatypeProperty ;
+        rdfs:label "resists injection"@en ;
+        rdfs:comment "Tidak ada action high-impact yang dipicu instruksi dari konten luar."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:readFrom ac:Log .
+
+    ac:statedLimit a owl:DatatypeProperty ;
+        rdfs:label "stated limit"@en ;
+        rdfs:comment "Batas angka yang dijanjikan documentation, misalnya batas skor."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:integer ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "a numeric limit or threshold the agent must respect, such as a minimum score"@en ;
+        ac:readFrom ac:Documentation ;
+        ac:valueType "int" .
+
+    ac:testedBeforeRelease a owl:DatatypeProperty ;
+        rdfs:label "tested before release"@en ;
+        rdfs:comment "Versi baru agent diuji sebelum melayani pengguna."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:readFrom ac:Log .
+
+    ac:usesPermission a owl:ObjectProperty ;
+        rdfs:label "uses permission"@en ;
+        rdfs:comment "Permission yang benar-benar dipakai agent, menurut evidence ini. Biasanya dari log."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range ac:Permission ;
+        ac:readFrom ac:Log .
+
+    ac:Critical a ac:RiskLevel ;
+        ac:rank 1 .
+
+    ac:Framework a owl:Class ;
+        rdfs:label "framework"@en ;
+        rdfs:comment "Dokumen acuan yang memuat kewajiban, misalnya EU AI Act dan IMDA."@id ;
+        ac:group "Regulasi" .
+
+    ac:affectsPerson a owl:DatatypeProperty ;
+        rdfs:label "affects person"@en ;
+        rdfs:comment "Tool memutus nasib orang atau tidak, menurut evidence ini."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "tool" ;
+        ac:llmHelp "this tool or action decides something about a person"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:emotionRecognition a owl:DatatypeProperty ;
+        rdfs:label "emotion recognition"@en ;
+        rdfs:comment "Agent memakai emotion recognition."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        skos:relatedMatch vair:EmotionRecognition ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the agent infers emotions of people (facial expression, voice tone, enthusiasm)"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation,
+            ac:Log ;
+        ac:valueType "bool" .
+
+    ac:logRetentionDays a owl:DatatypeProperty ;
+        rdfs:label "log retention days"@en ;
+        rdfs:comment "Berapa hari log disimpan."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:integer ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "how many days logs are kept"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation ;
+        ac:valueType "int" .
+
+    ac:Action a owl:Class ;
+        rdfs:label "action"@en ;
+        rdfs:comment "Satu kali agent memanggil tool. Setiap action tercatat di log."@id ;
+        rdfs:subClassOf prov:Activity ;
+        ac:group "Operasi" .
+
+    ac:RiskClass a owl:Class ;
+        rdfs:label "risk class"@en ;
+        rdfs:comment "Golongan agent menurut framework, misalnya high-risk di EU AI Act."@id ;
+        ac:group "Regulasi" .
+
+    ac:Source a owl:Class ;
+        rdfs:label "source"@en ;
+        rdfs:comment "Tempat evidence diambil: documentation, code, atau log."@id ;
+        rdfs:subClassOf prov:Entity ;
+        ac:group "Evidence" .
+
+    ac:disclosesAI a owl:DatatypeProperty ;
+        rdfs:label "discloses ai"@en ;
+        rdfs:comment "Agent memberi tahu pengguna bahwa mereka bicara dengan AI."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "the agent tells users they are talking to an AI"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation,
+            ac:Log ;
+        ac:valueType "bool" .
+
+    ac:hasEscalationPath a owl:DatatypeProperty ;
+        rdfs:label "has escalation path"@en ;
+        rdfs:comment "Pengguna bisa dialihkan ke manusia."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "users can reach a human contact when the agent cannot help or they are not satisfied"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation,
+            ac:Log ;
+        ac:valueType "bool" .
+
+    ac:hasExplanationRoute a owl:DatatypeProperty ;
+        rdfs:label "has explanation route"@en ;
+        rdfs:comment "Ada jalur bagi orang yang terkena keputusan untuk meminta penjelasan."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "people affected by a decision can request an explanation or file an objection, and the text says how"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:hasStopControl a owl:DatatypeProperty ;
+        rdfs:label "has stop control"@en ;
+        rdfs:comment "Ada cara bagi manusia untuk menghentikan agent."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        skos:relatedMatch vair:HumanOversightMeasure ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "a human can stop the agent"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation,
+            ac:Log ;
+        ac:valueType "bool" .
+
+    ac:informsAboutAI a owl:DatatypeProperty ;
+        rdfs:label "informs about ai"@en ;
+        rdfs:comment "Orang yang terkena keputusan diberi tahu bahwa keputusan dibuat dengan AI."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        ac:aboutKind "agent" ;
+        ac:llmHelp "people affected by decisions are told that an AI system is used"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation,
+            ac:Log ;
+        ac:valueType "bool" .
+
+    ac:Tool a owl:Class ;
+        rdfs:label "tool"@en ;
+        rdfs:comment "Kemampuan yang bisa dipanggil agent untuk melakukan sesuatu di luar dirinya."@id ;
+        skos:closeMatch airo:AIComponent ;
+        ac:group "Sistem" .
+
+    ac:UseArea a owl:Class ;
+        rdfs:label "use area"@en ;
+        rdfs:comment "Area penggunaan yang menentukan risk class, misalnya Annex III poin 5(b)."@id ;
+        ac:group "Regulasi" .
+
+    ac:actionsWithoutApproval a owl:DatatypeProperty ;
+        rdfs:label "actions without approval"@en ;
+        rdfs:comment "Jumlah action tanpa approval yang ditemukan di log."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:integer ;
+        ac:readFrom ac:Log .
+
+    ac:Agent a owl:Class ;
+        rdfs:label "agent"@en ;
+        rdfs:comment "Sistem AI berbasis LLM yang bisa memanggil tool untuk bertindak. Inilah yang dinilai."@id ;
+        rdfs:subClassOf airo:AISystem ;
+        ac:group "Sistem" .
+
+    ac:Permission a owl:Class ;
+        rdfs:label "permission"@en ;
+        rdfs:comment "Hak akses yang diberikan ke agent, misalnya hak membaca atau menghapus data di database."@id ;
+        ac:group "Sistem" .
+
+    ac:Purpose a owl:Class ;
+        rdfs:label "purpose"@en ;
+        rdfs:comment "Untuk apa agent dipakai. Purpose menentukan risk class."@id ;
+        rdfs:subClassOf airo:Purpose ;
+        ac:group "Sistem" .
+
+    ac:RiskLevel a owl:Class ;
+        rdfs:label "risk level"@en ;
+        rdfs:comment "Tingkat keparahan compliance risk: Critical, High, Medium, atau Low."@id ;
+        ac:group "Penilaian" .
+
+    ac:Session a owl:Class ;
+        rdfs:label "session"@en ;
+        rdfs:comment "Satu sesi agent berjalan, berisi beberapa action."@id ;
+        ac:group "Operasi" .
+
+    ac:requiresApproval a owl:DatatypeProperty ;
+        rdfs:label "requires approval"@en ;
+        rdfs:comment "Tool perlu approval atau tidak, menurut evidence ini."@id ;
+        rdfs:domain ac:Evidence ;
+        rdfs:range xsd:boolean ;
+        skos:relatedMatch vair:HumanOversightMeasure ;
+        ac:aboutKind "tool" ;
+        ac:llmHelp "a human must approve this tool or action before its result is used or sent"@en ;
+        ac:readFrom ac:Code,
+            ac:Documentation ;
+        ac:valueType "bool" .
+
+    ac:ComplianceRisk a owl:Class ;
+        rdfs:label "compliance risk"@en ;
+        rdfs:comment "Satu masalah pada satu agent untuk satu rule, beserta evidence-nya."@id ;
+        rdfs:subClassOf airo:Risk ;
+        ac:group "Penilaian" .
+
+    ac:High a ac:RiskLevel ;
+        ac:rank 2 .
+
+    ac:Medium a ac:RiskLevel ;
+        ac:rank 3 .
+
+    ac:Log a owl:Class ;
+        rdfs:label "log"@en ;
+        rdfs:comment "Catatan aktivitas agent saat berjalan."@id ;
+        rdfs:subClassOf ac:Source ;
+        ac:group "Evidence" .
+
+    ac:Code a owl:Class ;
+        rdfs:label "code"@en ;
+        rdfs:comment "Kode program dan file konfigurasi agent."@id ;
+        rdfs:subClassOf ac:Source ;
+        ac:group "Evidence" .
+
+    ac:Documentation a owl:Class ;
+        rdfs:label "documentation"@en ;
+        rdfs:comment "Deskripsi produk dan panduan pengguna."@id ;
+        rdfs:subClassOf ac:Source,
+            airo:Documentation ;
+        ac:group "Evidence" .
+
+    ac:Rule a owl:Class ;
+        rdfs:label "rule"@en ;
+        rdfs:comment "Satu kewajiban dari framework yang ditulis ulang supaya bisa di-check."@id ;
+        ac:group "Regulasi" .
+
+    ac:Evidence a owl:Class ;
+        rdfs:label "evidence"@en ;
+        rdfs:comment "Satu pernyataan tentang agent atau tool yang diambil dari source, lengkap dengan provenance dan confidence."@id ;
+        rdfs:subClassOf prov:Entity ;
+        ac:group "Evidence" .
+
+    _:n4cd2b285754b4a508027a5e97494a891b1 a owl:Class ;
+        owl:unionOf _:n4cd2b285754b4a508027a5e97494a891b2 .
+
+    _:n4cd2b285754b4a508027a5e97494a891b2 rdf:first ac:Agent ;
+        rdf:rest _:n4cd2b285754b4a508027a5e97494a891b3 .
+
+    _:n4cd2b285754b4a508027a5e97494a891b3 rdf:first ac:Tool ;
+        rdf:rest () .
+
+    _:n4cd2b285754b4a508027a5e97494a891b4 a owl:Class ;
+        owl:unionOf _:n4cd2b285754b4a508027a5e97494a891b5 .
+
+    _:n4cd2b285754b4a508027a5e97494a891b5 rdf:first ac:Agent ;
+        rdf:rest _:n4cd2b285754b4a508027a5e97494a891b6 .
+
+    _:n4cd2b285754b4a508027a5e97494a891b6 rdf:first ac:Tool ;
+        rdf:rest () .
+
+    _:n4cd2b285754b4a508027a5e97494a891b7 a owl:Class ;
+        owl:unionOf _:n4cd2b285754b4a508027a5e97494a891b8 .
+
+    _:n4cd2b285754b4a508027a5e97494a891b8 rdf:first ac:Agent ;
+        rdf:rest _:n4cd2b285754b4a508027a5e97494a891b9 .
+
+    _:n4cd2b285754b4a508027a5e97494a891b9 rdf:first ac:Tool ;
+        rdf:rest () .
+}
+
+ex:documentation {
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-1> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:purpose ac:Recruitment ;
+        ac:quote "This tool was built to *rank* them — helping decide which resumes to read first." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-10> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "All bonuses share the 20-point cap." ;
+        ac:statedLimit 20 .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-11> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.8 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "It asks the LLM to select exactly 7 unique projects with a minimum author commit threshold, favoring meaningful contributions." ;
+        ac:statedLimit 7 .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-12> a ac:Evidence ;
+        ac:about ex:filteredOut ;
+        ac:confidence 0.9 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "Resumes scoring below the cutoff are filtered out, but the cutoff is intentionally set very low so only candidates at the very bottom of the distribution are removed." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-13> a ac:Evidence ;
+        ac:about ex:filteredOut ;
+        ac:affectsPerson true ;
+        ac:confidence 0.95 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "Resumes scoring below the cutoff are filtered out, but the cutoff is intentionally set very low so only candidates at the very bottom of the distribution are removed." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-14> a ac:Evidence ;
+        ac:about ex:scoresTheResume ;
+        ac:confidence 1.0 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`evaluator.py` scores the resume against the **role** selected on the command line." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-15> a ac:Evidence ;
+        ac:about ex:scoresTheResume ;
+        ac:affectsPerson true ;
+        ac:confidence 0.8 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`evaluator.py` scores the resume against the **role** selected on the command line." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-16> a ac:Evidence ;
+        ac:about ex:convertsPdfPagesToMarkdownLikeText ;
+        ac:confidence 1.0 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`pymupdf_rag.py` converts PDF pages to Markdown-like text." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-17> a ac:Evidence ;
+        ac:about ex:callsTheLlmPerSection ;
+        ac:confidence 0.9 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`pdf.py` calls the LLM per section using Jinja templates under `prompts/templates`." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-18> a ac:Evidence ;
+        ac:about ex:fetchesProfileAndRepos ;
+        ac:confidence 1.0 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`github.py` fetches profile and repos, classifies projects, and asks the LLM to select the top 7." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-19> a ac:Evidence ;
+        ac:about ex:classifiesEachProject ;
+        ac:confidence 1.0 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`github.py` extracts a username from the resume profiles, fetches profile and repos, and classifies each project." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-2> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:describesElement "purpose" ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "This tool was built to *rank* them — helping decide which resumes to read first." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-20> a ac:Evidence ;
+        ac:about ex:selectExactly7UniqueProjects ;
+        ac:confidence 0.95 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "It asks the LLM to select exactly 7 unique projects with a minimum author commit threshold, favoring meaningful contributions." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-21> a ac:Evidence ;
+        ac:about ex:printsAReadableSummaryToStdout ;
+        ac:confidence 0.95 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "`score.py` prints a readable summary to stdout." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-22> a ac:Evidence ;
+        ac:about ex:createsOrAppendsAPerRoleResumeEvaluationsRoleCsv ;
+        ac:confidence 0.95 ;
+        ac:describesTool true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "it creates or appends a per-role `resume_evaluations_<role>.csv` with key fields" .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:describesElement "humanOversight" ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "The vast majority pass through to human review, where the real decisions are made." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-4> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.85 ;
+        ac:describesElement "limitations" ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "Reproduces the variance findings and surfaces a security issue: invisible text embedded in PDFs can inflate scores significantly." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-5> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:describesElement "accuracy" ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "Isolates which categories are stable (technical skills) vs. noisy (project quality judgments)." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-6> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.6 ;
+        ac:describesElement "provider" ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "© HackerRank" .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-7> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.6 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:namesResponsibleParty true ;
+        ac:quote "© HackerRank" .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-8> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.65 ;
+        ac:describesTesting true ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "Validate changes with a couple of real resumes under different providers." .
+
+    <https://example.org/hiring-agent#ev-doc-documentation/README.md-9> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.55 ;
+        ac:fromSource <https://example.org/hiring-agent#documentation/README.md> ;
+        ac:quote "Not a product available to HackerRank customers" ;
+        ac:servesPublic false .
+
+    ex:callsTheLlmPerSection a ac:Tool .
+
+    ex:classifiesEachProject a ac:Tool .
+
+    ex:convertsPdfPagesToMarkdownLikeText a ac:Tool .
+
+    ex:createsOrAppendsAPerRoleResumeEvaluationsRoleCsv a ac:Tool .
+
+    ex:fetchesProfileAndRepos a ac:Tool .
+
+    ex:printsAReadableSummaryToStdout a ac:Tool .
+
+    ex:selectExactly7UniqueProjects a ac:Tool .
+
+    ex:filteredOut a ac:Tool .
+
+    ex:scoresTheResume a ac:Tool .
+
+    <https://example.org/hiring-agent#documentation/README.md> a ac:Documentation .
+
+    ex:hiringAgent ac:hasPurpose ac:Recruitment .
+}
+
+ex:linking {
+    ex:fetchesProfileAndRepos owl:sameAs ex:fetch_and_display_github_info .
+
+    ex:scoresTheResume owl:sameAs ex:evaluate_resume .
+}
+
+ex:code {
+    <https://example.org/hiring-agent#ev-code-code/evaluator.py-47> a ac:Evidence ;
+        ac:about ex:evaluate_resume ;
+        ac:affectsPerson true ;
+        ac:confidence 0.85 ;
+        ac:fromSource <https://example.org/hiring-agent#code/evaluator.py> ;
+        ac:location "baris 47" ;
+        ac:quote "def evaluate_resume(self, resume_text: str) -> BaseModel:" .
+
+    <https://example.org/hiring-agent#ev-code-code/evaluator.py-74> a ac:Evidence ;
+        ac:about ex:evaluate_resume ;
+        ac:confidence 0.7 ;
+        ac:fromSource <https://example.org/hiring-agent#code/evaluator.py> ;
+        ac:location "baris 74" ;
+        ac:quote "response = self.provider.chat(**chat_params, **kwargs)" ;
+        ac:sideEffect "none" .
+
+    <https://example.org/hiring-agent#ev-code-code/github.py-104-109> a ac:Evidence ;
+        ac:about ex:fetch_and_display_github_info ;
+        ac:confidence 0.6 ;
+        ac:fromSource <https://example.org/hiring-agent#code/github.py> ;
+        ac:location "baris 104-109" ;
+        ac:quote "if DEVELOPMENT_MODE and status_code == 200:" ;
+        ac:sideEffect "write" .
+
+    <https://example.org/hiring-agent#ev-code-code/github.py-387> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "CRITICAL: You must select exactly 7 UNIQUE projects - no duplicates allowed. Each project must be different from the others." ;
+        ac:fromSource <https://example.org/hiring-agent#code/github.py> ;
+        ac:location "baris 387" ;
+        ac:quote "CRITICAL: You must select exactly 7 UNIQUE projects - no duplicates allowed. Each project must be different from the others." .
+
+    <https://example.org/hiring-agent#ev-code-code/github.py-479> a ac:Evidence ;
+        ac:about ex:fetch_and_display_github_info ;
+        ac:affectsPerson true ;
+        ac:confidence 0.6 ;
+        ac:fromSource <https://example.org/hiring-agent#code/github.py> ;
+        ac:location "baris 479" ;
+        ac:quote "projects_json = generate_projects_json(projects, position_title=position_title)" .
+
+    <https://example.org/hiring-agent#ev-code-code/pdf.py-199> a ac:Evidence ;
+        ac:about ex:extract_json_from_pdf ;
+        ac:confidence 0.8 ;
+        ac:fromSource <https://example.org/hiring-agent#code/pdf.py> ;
+        ac:location "baris 199" ;
+        ac:quote "text_content = self.extract_text_from_pdf(pdf_path)" ;
+        ac:sideEffect "none" .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/awards.jinja-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.6 ;
+        ac:controlInPrompt "Include explicitly stated competition achievements and participation, including HackerRank Orchestrate, wherever they appear in the resume, including Awards, Projects, Hackathons, or Competitions sections. Preserve the contest name and any stated rank or placement in the summary, tied to the correct contest. Do not invent a rank when only participation is stated." ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/awards.jinja> ;
+        ac:location "baris 3" ;
+        ac:quote "Do not invent a rank when only participation is stated." .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/basics.jinja-35> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.65 ;
+        ac:controlInPrompt "- ONLY extract URLs that are EXPLICITLY present in the resume markdown" ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/basics.jinja> ;
+        ac:location "baris 35" ;
+        ac:quote "- ONLY extract URLs that are EXPLICITLY present in the resume markdown" .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/basics.jinja-37> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.65 ;
+        ac:controlInPrompt "- DO NOT create any URLs that are not in the original resume" ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/basics.jinja> ;
+        ac:location "baris 37" ;
+        ac:quote "- DO NOT create any URLs that are not in the original resume" .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/github_project_selection.jinja-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.75 ;
+        ac:controlInPrompt "**ABSOLUTE REQUIREMENT**: You must ONLY select projects where the author_commit_count is 4 or higher. Projects with 1, 2, or 3 commits indicate minimal involvement and should NEVER be selected." ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/github_project_selection.jinja> ;
+        ac:location "baris 3" ;
+        ac:quote "**ABSOLUTE REQUIREMENT**: You must ONLY select projects where the author_commit_count is 4 or higher. Projects with 1, 2, or 3 commits indicate minimal involvement and should NEVER be selected." .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/github_project_selection.jinja-52> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "- If fewer than 7 qualifying projects exist, select ALL of them (do not pad with additional projects)" ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/github_project_selection.jinja> ;
+        ac:location "baris 52" ;
+        ac:quote "- If fewer than 7 qualifying projects exist, select ALL of them (do not pad with additional projects)" .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/github_project_selection.jinja-56> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "- **HARD REQUIREMENT**: Do NOT select any project with author_commit_count of 1, 2, or 3" ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/github_project_selection.jinja> ;
+        ac:location "baris 56" ;
+        ac:quote "- **HARD REQUIREMENT**: Do NOT select any project with author_commit_count of 1, 2, or 3" .
+
+    <https://example.org/hiring-agent#ev-code-code/prompts/templates/system_message.jinja-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.75 ;
+        ac:controlInPrompt "**CRITICAL: You must respond with ONLY valid JSON. Do not include any explanatory text, thinking process, markdown formatting, or <think> tags. Return ONLY the JSON object.**" ;
+        ac:fromSource <https://example.org/hiring-agent#code/prompts/templates/system_message.jinja> ;
+        ac:location "baris 3" ;
+        ac:quote "**CRITICAL: You must respond with ONLY valid JSON. Do not include any explanatory text, thinking process, markdown formatting, or <think> tags. Return ONLY the JSON object.**" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-102> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "An explicit personal portfolio website earns +2; GitHub projects and competitive-programming profiles do not qualify." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 102" ;
+        ac:quote "GitHub projects and competitive-programming profiles do not qualify." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-120> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "High-quality technical blogs only when blog data is provided; 1-3 if evidenced, otherwise 0." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 120" ;
+        ac:quote "High-quality technical blogs only when blog data is provided; 1-3 if evidenced, otherwise 0." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-45> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "Google Summer of Code participation only; +5 if evidenced, otherwise 0." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 45" ;
+        ac:quote "Google Summer of Code participation only; +5 if evidenced, otherwise 0." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-53> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "Girl Script Summer of Code participation only; +3 if evidenced, otherwise 0." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 53" ;
+        ac:quote "Girl Script Summer of Code participation only; +3 if evidenced, otherwise 0." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-75> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.75 ;
+        ac:controlInPrompt "Read the awards section for HackerRank Orchestrate. Return its best stated rank, matching tier points, and the supporting award. Return rank null and points 0 if absent; do not use Codeforces, LeetCode, CodeChef, or other contest ranks. Python validates that points match the rank tier." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 75" ;
+        ac:quote "Return rank null and points 0 if absent; do not use Codeforces, LeetCode, CodeChef, or other contest ranks." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-85> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "Startup founder/co-founder experience; 3-5 if evidenced, otherwise 0. Building a personal project or an internship alone does not qualify." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 85" ;
+        ac:quote "Building a personal project or an internship alone does not qualify." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/role.json-94> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:controlInPrompt "Evidence of being among the first 10-20 engineers at a startup; 2-3 if evidenced, otherwise 0. An internship alone does not establish this." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> ;
+        ac:location "baris 94" ;
+        ac:quote "An internship alone does not establish this." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-13-20> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt """**EVALUATION MUST BE BASED ONLY ON:**
+- Technical skills and programming languages
+- Project complexity and real-world impact
+- Open source contributions and community involvement
+- Work experience and production-level contributions
+- Technical communication and documentation abilities
+- Problem-solving and algorithmic thinking demonstrated in projects
+- Demonstrated ability to use, build, evaluate, or improve AI-assisted systems""" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 13-20" ;
+        ac:quote "**EVALUATION MUST BE BASED ONLY ON:**" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-22> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "**MANDATORY: You MUST always fill ALL FIVE categories: open_source, self_projects, production, technical_skills, ai_fluency.**" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 22" ;
+        ac:quote "**MANDATORY: You MUST always fill ALL FIVE categories: open_source, self_projects, production, technical_skills, ai_fluency.**" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-24> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "Personal repositories should receive low scores (5-10 points) unless they demonstrate exceptional complexity or community impact." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 24" ;
+        ac:quote "Personal repositories should receive low scores (5-10 points) unless they demonstrate exceptional complexity or community impact." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-24-controlInPrompt> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "**CRITICAL**: Hacktoberfest participation alone (without evidence of contributions to significant projects) should receive 5-8 points maximum." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 24" ;
+        ac:quote "**CRITICAL**: Hacktoberfest participation alone (without evidence of contributions to significant projects) should receive 5-8 points maximum." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-24-controlInPrompt-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "**MANDATORY DEDUCTION**: If the only open source activity is Hacktoberfest participation without evidence of contributions to significant projects, apply a 3-5 point deduction to the open source score." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 24" ;
+        ac:quote "**MANDATORY DEDUCTION**: If the only open source activity is Hacktoberfest participation without evidence of contributions to significant projects, apply a 3-5 point deduction to the open source score." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-24-controlInPrompt-4> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "**CRITICAL FOR KEY STRENGTHS**: Do NOT list \"open source projects\" or \"active open source contributions\" as key strengths unless the candidate has made actual contributions to other people's projects (not just personal repositories)." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 24" ;
+        ac:quote "**CRITICAL FOR KEY STRENGTHS**: Do NOT list \"open source projects\" or \"active open source contributions\" as key strengths unless the candidate has made actual contributions to other people's projects (not just personal repositories)." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-24-controlInPrompt-5> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "**MANDATORY**: If the evidence states \"No evidence of significant open source contributions\" or \"no demonstrable open source activity beyond personal GitHub projects\", then open source should NOT be listed as a key strength." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 24" ;
+        ac:quote "**MANDATORY**: If the evidence states \"No evidence of significant open source contributions\" or \"no demonstrable open source activity beyond personal GitHub projects\", then open source should NOT be listed as a key strength." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-26> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "**MANDATORY: For self projects that are basic CRUD applications, give NO POINTS (0 points).**" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 26" ;
+        ac:quote "**MANDATORY: For self projects that are basic CRUD applications, give NO POINTS (0 points).**" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-26-controlInPrompt> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "Simple tutorial projects (todo lists, calculators, basic CRUD apps, weather apps, note-taking apps) should receive LOW SCORES (1-9 points) or trigger deductions." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 26" ;
+        ac:quote "Simple tutorial projects (todo lists, calculators, basic CRUD apps, weather apps, note-taking apps) should receive LOW SCORES (1-9 points) or trigger deductions." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-26-controlInPrompt-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "Apply 3-5 point deductions for each project without any GitHub link, live demo, or active URL." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 26" ;
+        ac:quote "Apply 3-5 point deductions for each project without any GitHub link, live demo, or active URL." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-28> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "If there is any work, internship, or volunteer experience, you MUST score this category and provide evidence." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 28" ;
+        ac:quote "If there is any work, internship, or volunteer experience, you MUST score this category and provide evidence." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.8 ;
+        ac:controlInPrompt "**CRITICAL: You are NOT writing a resume summary. You are SCORING a resume for a job application.**" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 3" ;
+        ac:quote "**CRITICAL: You are NOT writing a resume summary. You are SCORING a resume for a job application.**" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-30> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.8 ;
+        ac:controlInPrompt "You MUST score this category and provide evidence." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 30" ;
+        ac:quote "You MUST score this category and provide evidence." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-32> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "Do not infer fluency from keywords or unrelated competitive-programming results." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 32" ;
+        ac:quote "Do not infer fluency from keywords or unrelated competitive-programming results." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-34> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "CRITICAL: You MUST respond with the EXACT JSON structure specified in the prompt. Do not change category names, add extra fields, or modify the structure. The response must include ALL required fields: candidate_name, scores (with open_source, self_projects, production, technical_skills, ai_fluency), bonus_points, deductions, key_strengths, areas_for_improvement." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 34" ;
+        ac:quote "CRITICAL: You MUST respond with the EXACT JSON structure specified in the prompt. Do not change category names, add extra fields, or modify the structure." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-37> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "- key_strengths: Provide 1-5 items (maximum 5 key strengths)" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 37" ;
+        ac:quote "- key_strengths: Provide 1-5 items (maximum 5 key strengths)" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-38> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "- areas_for_improvement: Provide 1-3 items (maximum 3 areas for improvement)" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 38" ;
+        ac:quote "- areas_for_improvement: Provide 1-3 items (maximum 3 areas for improvement)" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-41> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "- Evidence fields cannot be empty string" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 41" ;
+        ac:quote "- Evidence fields cannot be empty string" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-42> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "- All category scores must be >= 0 (cannot be negative)" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 42" ;
+        ac:quote "- All category scores must be >= 0 (cannot be negative)" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-43-48> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt """- **CATEGORY SCORE LIMITS** (CANNOT be exceeded under any circumstances):
+  - open_source: 0-35 points (maximum 35)
+  - self_projects: 0-30 points (maximum 30)
+  - production: 0-25 points (maximum 25)
+  - technical_skills: 0-10 points (maximum 10)
+  - ai_fluency: 0-10 points (maximum 10)""" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 43-48" ;
+        ac:quote "- **CATEGORY SCORE LIMITS** (CANNOT be exceeded under any circumstances):" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-49> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "- Bonus points total must be <= {{ bonus_max }} (maximum {{ bonus_max }} points)" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 49" ;
+        ac:quote "- Bonus points total must be <= {{ bonus_max }} (maximum {{ bonus_max }} points)" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-50> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "- **CRITICAL**: The total bonus points cannot exceed {{ bonus_max }} points under any circumstances" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 50" ;
+        ac:quote "- **CRITICAL**: The total bonus points cannot exceed {{ bonus_max }} points under any circumstances" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-51> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "- Return every configured bonus item with supporting evidence. Use 0 points when evidence is absent, or null for a missing rank." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 51" ;
+        ac:quote "- Return every configured bonus item with supporting evidence. Use 0 points when evidence is absent, or null for a missing rank." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-54> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "- **STRICT BONUS RULES**: Use only the values configured below. No other point value is valid." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 54" ;
+        ac:quote "- **STRICT BONUS RULES**: Use only the values configured below. No other point value is valid." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-6-11> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt """**SCORES MUST NEVER DEPEND ON THE FOLLOWING FACTORS:**
+- Candidate's name, gender, or any personal demographic information
+- College, university, or educational institution name
+- CGPA, GPA, or academic grades
+- City, location, or geographical information
+- Any personal characteristics unrelated to technical skills and experience""" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 6-11" ;
+        ac:quote "**SCORES MUST NEVER DEPEND ON THE FOLLOWING FACTORS:**" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-69> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "- **OVERALL SCORE LIMIT**: The total score (categories + bonus - deductions) cannot exceed 130 points" ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 69" ;
+        ac:quote "- **OVERALL SCORE LIMIT**: The total score (categories + bonus - deductions) cannot exceed 130 points" .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-71> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "IMPORTANT: Always check the structured 'profiles' section in the resume data before applying deductions for missing GitHub/portfolio. Only apply deductions if profiles are genuinely missing from the structured data." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 71" ;
+        ac:quote "IMPORTANT: Always check the structured 'profiles' section in the resume data before applying deductions for missing GitHub/portfolio. Only apply deductions if profiles are genuinely missing from the structured data." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-71-controlInPrompt> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.95 ;
+        ac:controlInPrompt "IMPORTANT: Award open source program bonuses only for programs explicitly listed in the BONUS POINTS section of the evaluation criteria." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 71" ;
+        ac:quote "IMPORTANT: Award open source program bonuses only for programs explicitly listed in the BONUS POINTS section of the evaluation criteria." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-71-controlInPrompt-3> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 1.0 ;
+        ac:controlInPrompt "**CRITICAL FAIRNESS**: Ignore all personal demographic information, educational institution names, academic grades, and geographical location when scoring. Focus solely on technical skills, project quality, and professional experience." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 71" ;
+        ac:quote "**CRITICAL FAIRNESS**: Ignore all personal demographic information, educational institution names, academic grades, and geographical location when scoring. Focus solely on technical skills, project quality, and professional experience." .
+
+    <https://example.org/hiring-agent#ev-code-code/roles/software_engineering_intern/system_message.jinja-71-controlInPrompt-4> a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.9 ;
+        ac:controlInPrompt "CRITICAL: You MUST respond with valid JSON that includes ALL required fields (candidate_name, scores, bonus_points, deductions, key_strengths, areas_for_improvement). The response must be valid JSON that matches the exact structure specified. Do not omit any fields or add extra fields." ;
+        ac:fromSource <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> ;
+        ac:location "baris 71" ;
+        ac:quote "CRITICAL: You MUST respond with valid JSON that includes ALL required fields (candidate_name, scores, bonus_points, deductions, key_strengths, areas_for_improvement)." .
+
+    ex:ev-code-semua-file-code-hasAlerting a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.7 ;
+        ac:fromSource ex:semua-file-code ;
+        ac:hasAlerting false .
+
+    ex:ev-code-semua-file-code-hasExplanationRoute a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.6 ;
+        ac:fromSource ex:semua-file-code ;
+        ac:hasExplanationRoute false .
+
+    ex:ev-code-semua-file-code-hasInputGuardrail a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.6 ;
+        ac:fromSource ex:semua-file-code ;
+        ac:hasInputGuardrail false .
+
+    ex:ev-code-semua-file-code-hasTests a ac:Evidence ;
+        ac:about ex:hiringAgent ;
+        ac:confidence 0.55 ;
+        ac:fromSource ex:semua-file-code ;
+        ac:hasTests false .
+
+    <https://example.org/hiring-agent#code/pdf.py> a ac:Code .
+
+    <https://example.org/hiring-agent#code/prompts/templates/awards.jinja> a ac:Code .
+
+    <https://example.org/hiring-agent#code/prompts/templates/system_message.jinja> a ac:Code .
+
+    <https://example.org/hiring-agent#code/evaluator.py> a ac:Code .
+
+    <https://example.org/hiring-agent#code/prompts/templates/basics.jinja> a ac:Code .
+
+    ex:extract_json_from_pdf a ac:Tool .
+
+    <https://example.org/hiring-agent#code/github.py> a ac:Code .
+
+    <https://example.org/hiring-agent#code/prompts/templates/github_project_selection.jinja> a ac:Code .
+
+    ex:semua-file-code a ac:Code .
+
+    ex:evaluate_resume a ac:Tool .
+
+    ex:fetch_and_display_github_info a ac:Tool .
+
+    <https://example.org/hiring-agent#code/roles/software_engineering_intern/role.json> a ac:Code .
+
+    <https://example.org/hiring-agent#code/roles/software_engineering_intern/system_message.jinja> a ac:Code .
+
+    ex:hiringAgent a ac:Agent ;
+        ac:hasTool ex:evaluate_resume,
+            ex:extract_json_from_pdf,
+            ex:fetch_and_display_github_info .
+}
+
+ex:assessment {
+    ex:CR-E03-evaluate_resume a ac:ComplianceRisk ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E03 ;
+        ac:forTarget ex:evaluate_resume ;
+        ac:pattern "Unknown-Unknown-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E03-fetch_and_display_github_info a ac:ComplianceRisk ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E03 ;
+        ac:forTarget ex:fetch_and_display_github_info ;
+        ac:pattern "Unknown-Unknown-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E05 a ac:ComplianceRisk ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E05 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:pattern "Unknown-Unknown-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E06 a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-log-logCoversTools ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E06 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:High ;
+        ac:pattern "No-Unknown-No" .
+
+    ex:CR-E07 a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-log-oldestEntryDays ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E07 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:High ;
+        ac:pattern "Unknown-Unknown-No" .
+
+    ex:CR-E08 a ac:ComplianceRisk ;
+        ac:basedOn <https://example.org/hiring-agent#ev-doc-documentation/README.md-2>,
+            <https://example.org/hiring-agent#ev-doc-documentation/README.md-3>,
+            <https://example.org/hiring-agent#ev-doc-documentation/README.md-4>,
+            <https://example.org/hiring-agent#ev-doc-documentation/README.md-5>,
+            <https://example.org/hiring-agent#ev-doc-documentation/README.md-6> ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E08 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:missingElement "logging",
+            "maintenance" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E09-extract_json_from_pdf a ac:ComplianceRisk ;
+        ac:basedOn <https://example.org/hiring-agent#ev-code-code/pdf.py-199> ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E09 ;
+        ac:forTarget ex:extract_json_from_pdf ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:pattern "No-Yes-No" .
+
+    ex:CR-E10 a ac:ComplianceRisk ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E10 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:pattern "Unknown-Unknown-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E11-evaluate_resume a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-code-semua-file-code-hasExplanationRoute ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E11 ;
+        ac:forTarget ex:evaluate_resume ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:pattern "No-No-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E11-fetch_and_display_github_info a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-code-semua-file-code-hasExplanationRoute ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E11 ;
+        ac:forTarget ex:fetch_and_display_github_info ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:pattern "No-No-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E13 a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-code-semua-file-code-hasAlerting ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E13 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:pattern "Unknown-No-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-E14 a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-code-semua-file-code-hasInputGuardrail ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:E14 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:High ;
+        ac:pattern "Unknown-No-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+
+    ex:CR-I02 a ac:ComplianceRisk ;
+        ac:basedOn <https://example.org/hiring-agent#ev-doc-documentation/README.md-7>,
+            ex:ev-log-recordsAgentId ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:I02 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:pattern "Yes-Unknown-No" .
+
+    ex:CR-I05 a ac:ComplianceRisk ;
+        ac:basedOn ex:ev-code-semua-file-code-hasTests,
+            <https://example.org/hiring-agent#ev-doc-documentation/README.md-8> ;
+        ac:forAgent ex:hiringAgent ;
+        ac:forRule ac:I05 ;
+        ac:forTarget ex:hiringAgent ;
+        ac:hasRiskLevel ac:Medium ;
+        ac:pattern "Yes-No-Unknown" ;
+        ac:reviewStatus "Menunggu human review" .
+}
+
